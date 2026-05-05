@@ -1,0 +1,2963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080A0F">
+<title>Finanzerr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Palette — darker, more refined */
+  --bg:#07090E;
+  --bg2:#0B0E15;
+  --bg3:#0F1319;
+  --bg4:#141920;
+  --card:#0F1319;
+  --card2:#141920;
+  --bdr:rgba(255,255,255,0.055);
+  --bdr2:rgba(255,255,255,0.1);
+  --txt:#ECEEF2;
+  --txt2:#8A96A8;
+  --txt3:#424E5C;
+  /* Gold — used sparingly, only on the key number */
+  --gold:#C9A84C;
+  --gold2:#E2BF6A;
+  --goldL:rgba(201,168,76,0.1);
+  --goldL2:rgba(201,168,76,0.16);
+  /* Accent colours */
+  --blue:#4A9EFF;
+  --blueL:rgba(74,158,255,0.1);
+  --green:#3ECF8E;
+  --greenL:rgba(62,207,142,0.1);
+  --red:#FF5A5A;
+  --redL:rgba(255,90,90,0.1);
+  --purple:#A78BFA;
+  --purpleL:rgba(167,139,250,0.1);
+  /* Layout */
+  --r:12px;
+  --r2:8px;
+  --gap:14px;
+}
+
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--txt);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-size:14px;line-height:1.5}
+#app{display:flex;flex-direction:column;width:100%;height:100%;max-width:680px;margin:0 auto;background:var(--bg);overflow:hidden}
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app input,#app textarea,#app button,#app select{-webkit-user-select:auto;user-select:auto}
+
+/* ── HEADER — clean, no gradients ── */
+#hdr{flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--bdr);padding:14px 18px 0;z-index:20}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:var(--goldL2);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-rr{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:-0.5px;line-height:1}
+.logo-text{display:flex;flex-direction:column;gap:1px}
+.logo-name{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--txt);letter-spacing:-0.3px;line-height:1}
+.logo-name span{color:var(--gold)}
+.logo-sub{font-size:9px;color:var(--txt3);letter-spacing:1.8px;font-family:'DM Mono',monospace;text-transform:uppercase}
+.hdr-actions{display:flex;gap:6px;align-items:center}
+.hbtn{width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--bdr);color:var(--txt2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color 0.2s;font-family:inherit}
+.hbtn:active{border-color:var(--bdr2);background:var(--bg3)}
+
+/* ── CURRENCY ── */
+.curr-wrap{position:relative}
+.curr-btn{background:transparent;border:1px solid var(--bdr);border-radius:8px;padding:5px 10px;color:var(--txt2);font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:0.5px;display:flex;align-items:center;gap:5px;transition:border-color 0.2s}
+.curr-btn:active{border-color:var(--bdr2)}
+.curr-btn .arr{font-size:8px;color:var(--txt3)}
+#curr-dd{display:none;position:absolute;top:40px;right:0;background:var(--bg3);border:1px solid var(--bdr2);border-radius:10px;box-shadow:0 16px 48px rgba(0,0,0,0.6);overflow:hidden;z-index:999;min-width:210px;max-height:300px}
+#curr-dd.open{display:flex;flex-direction:column}
+.curr-search{padding:10px;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.curr-search input{width:100%;background:var(--bg4);border:1px solid var(--bdr);border-radius:6px;padding:7px 10px;font-size:12px;color:var(--txt);font-family:inherit;outline:none}
+.curr-list{overflow-y:auto;flex:1}
+.curr-opt{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:transparent;border:none;text-align:left;font-size:12px;color:var(--txt2);font-family:'DM Mono',monospace;cursor:pointer;transition:background 0.1s}
+.curr-opt:hover,.curr-opt:active{background:var(--bg4)}
+.curr-opt.sel{color:var(--gold);background:var(--goldL)}
+.curr-opt .cc{font-weight:600;color:var(--txt);min-width:36px}
+.curr-opt .cs{font-weight:600;color:var(--gold);min-width:18px}
+
+/* ── CATEGORY NAV — underline style ── */
+.cat-nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--bdr);scrollbar-width:none;margin:0 -18px;padding:0 18px}
+.cat-nav::-webkit-scrollbar{display:none}
+.cnb{flex-shrink:0;padding:9px 14px 10px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--txt3);font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:color 0.2s,border-color 0.2s;display:flex;align-items:center;gap:5px;white-space:nowrap;margin-bottom:-1px}
+.cnb:active{opacity:0.7}
+.cnb.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+.cnb .ci{font-size:13px}
+/* saved badge */
+.cnb-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-left:3px;vertical-align:middle;opacity:0}
+.cnb-dot.vis{opacity:1}
+
+/* ── SCROLL CONTENT ── */
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+.screen{display:none;padding:20px 18px 40px;animation:fadeUp 0.2s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SUB NAV — underline style ── */
+.sub-nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--bdr);margin:0 -18px 24px;padding:0 18px;scrollbar-width:none}
+.sub-nav::-webkit-scrollbar{display:none}
+.snb{flex-shrink:0;padding:8px 12px 9px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--txt3);font-size:12px;font-weight:400;cursor:pointer;font-family:'Inter',sans-serif;transition:color 0.2s,border-color 0.2s;white-space:nowrap;margin-bottom:-1px}
+.snb.active{color:var(--txt);border-bottom-color:var(--txt);font-weight:500}
+.snb:active{opacity:0.6}
+
+/* ── SECTION LABEL — replaces card-title ── */
+.sec-label{font-size:10px;color:var(--txt3);letter-spacing:1.5px;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:14px;margin-top:4px}
+
+/* ── CARD — minimal, breathing room ── */
+.card{background:var(--card);border-radius:var(--r);padding:22px 20px;margin-bottom:var(--gap);border:1px solid var(--bdr)}
+.card-title{font-size:11px;font-weight:500;color:var(--txt3);margin-bottom:18px;display:flex;align-items:center;gap:6px;letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono',monospace}
+.card-title .ct-ico{font-size:13px}
+
+/* ── HERO — stripped back, just numbers ── */
+.hero{border-radius:var(--r);padding:28px 20px 24px;margin-bottom:var(--gap);background:var(--bg2);border:1px solid var(--bdr)}
+.hl{font-size:9px;color:var(--txt3);letter-spacing:2px;margin-bottom:10px;font-family:'DM Mono',monospace;text-transform:uppercase}
+.hv{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-1px;transition:all 0.25s}
+.hv.pop{animation:numPop 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes numPop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.hsub{font-size:11px;color:var(--txt3);margin-top:8px;margin-bottom:20px;font-family:'DM Mono',monospace;letter-spacing:0.2px;line-height:1.5}
+/* hero decorative elements removed — clean */
+.hero-bg-pattern,.hero-bg-pattern2{display:none}
+/* hero stat grid */
+.hgrid{display:grid;gap:1px;background:var(--bdr);border-radius:8px;overflow:hidden;margin-top:20px}
+.hgrid.g2{grid-template-columns:1fr 1fr}
+.hgrid.g3{grid-template-columns:1fr 1fr 1fr}
+.hgrid.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.hcell{background:var(--bg3);padding:12px 14px}
+.hcl{font-size:9px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace;letter-spacing:0.5px;text-transform:uppercase}
+.hcv{font-size:13px;font-weight:600;font-family:'Playfair Display',serif;letter-spacing:-0.3px}
+
+/* ── SLIDERS ── */
+.sl-wrap{margin-bottom:24px}
+.sl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sl-lbl{font-size:12px;color:var(--txt2);font-weight:400;letter-spacing:0.1px}
+.sl-vbtn{background:transparent;border:none;border-bottom:1px solid var(--bdr2);border-radius:0;padding:2px 0;font-size:15px;font-weight:600;color:var(--txt);cursor:pointer;font-family:'Playfair Display',serif;min-width:80px;text-align:right;transition:color 0.2s;letter-spacing:-0.3px}
+.sl-vbtn:active{color:var(--gold)}
+.sl-vinput{background:transparent;border:none;border-bottom:1.5px solid var(--gold);border-radius:0;padding:2px 0;font-size:15px;font-weight:600;color:var(--gold);font-family:'Playfair Display',serif;width:110px;text-align:right;outline:none}
+.sl-track{position:relative;height:36px;display:flex;align-items:center}
+.sl-rail{position:absolute;left:0;right:0;height:2px;background:var(--bg4);border-radius:99px}
+.sl-fill{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--gold);transition:width 0.05s linear;opacity:0.7}
+.sl-thumb{position:absolute;width:16px;height:16px;background:var(--txt);border-radius:50%;pointer-events:none;transform:translateX(-50%);transition:left 0.05s linear,transform 0.12s;box-shadow:0 1px 6px rgba(0,0,0,0.4)}
+.sl-track.drag .sl-thumb{transform:translateX(-50%) scale(1.25);background:var(--gold)}
+input[type=range]{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;z-index:2}
+.sl-ticks{display:flex;justify-content:space-between;margin-top:1px}
+.sl-ticks span{font-size:9px;color:var(--txt3);font-family:'DM Mono',monospace}
+
+/* ── DIVIDER ── */
+.sl-divider{height:1px;background:var(--bdr);margin:4px 0 20px}
+
+/* ── PILLS — minimal toggle ── */
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.pill{padding:7px 14px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:var(--txt3);font-size:12px;font-weight:400;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s;letter-spacing:0.1px}
+.pill:active{opacity:0.7}
+.pill.on{border-color:rgba(255,255,255,0.2);background:var(--bg4);color:var(--txt);font-weight:500}
+
+/* ── STAT GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-bottom:var(--gap);background:var(--bdr);border-radius:var(--r2);overflow:hidden}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;margin-bottom:var(--gap);background:var(--bdr);border-radius:var(--r2);overflow:hidden}
+.scell{background:var(--bg3);padding:14px 15px}
+.scell-l{font-size:9px;color:var(--txt3);margin-bottom:6px;font-family:'DM Mono',monospace;letter-spacing:0.5px;text-transform:uppercase}
+.scell-v{font-size:16px;font-weight:600;font-family:'Playfair Display',serif;letter-spacing:-0.3px;line-height:1.1}
+.scell-sub{font-size:10px;color:var(--txt3);margin-top:4px;font-family:'DM Mono',monospace}
+
+/* ── INSIGHTS — collapsible, quieter ── */
+.ins{border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;font-size:12px;line-height:1.65;display:flex;gap:10px;align-items:flex-start;font-family:'Inter',sans-serif;border:1px solid transparent}
+.ins-ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.ins.warn{background:var(--redL);border-color:rgba(255,90,90,0.15)}
+.ins.tip{background:var(--greenL);border-color:rgba(62,207,142,0.15)}
+.ins.info{background:var(--goldL);border-color:rgba(201,168,76,0.15)}
+.ins.purple{background:var(--purpleL);border-color:rgba(167,139,250,0.15)}
+.ins span{color:var(--txt2)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow:hidden;border-radius:var(--r2);border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bg3)}
+thead th{padding:10px 10px;text-align:right;color:var(--txt3);font-weight:400;font-size:10px;white-space:nowrap;letter-spacing:0.8px;font-family:'DM Mono',monospace;text-transform:uppercase}
+thead th:first-child{text-align:left;padding-left:16px}
+tbody tr{border-top:1px solid var(--bdr)}
+tbody tr:nth-child(even){background:rgba(255,255,255,0.01)}
+tbody tr:nth-child(odd){background:transparent}
+tbody td{padding:10px 10px;text-align:right;font-size:12px;font-family:'DM Mono',monospace;color:var(--txt2)}
+tbody td:first-child{text-align:left;padding-left:16px;color:var(--txt3)}
+.pag{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--bdr)}
+.pbtn{flex:1;padding:9px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;background:transparent;color:var(--txt3)}
+.pbtn.on{border-color:var(--bdr2);color:var(--txt)}
+.pbtn.off{color:var(--txt3);cursor:default;opacity:0.4}
+.pmid{font-size:11px;color:var(--txt3);min-width:48px;text-align:center;font-family:'DM Mono',monospace}
+
+/* ── BUTTONS ── */
+.btn-p{width:100%;padding:14px;background:var(--gold);color:#0C0800;border:none;border-radius:var(--r2);font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity 0.2s;letter-spacing:0.1px}
+.btn-p:active{opacity:0.85}
+.btn-sec{width:100%;padding:11px;background:transparent;color:var(--txt3);border:1px solid var(--bdr);border-radius:var(--r2);font-size:12px;font-weight:400;cursor:pointer;font-family:'Inter',sans-serif;margin-top:8px;transition:border-color 0.2s;letter-spacing:0.1px}
+.btn-sec:active{border-color:var(--bdr2);color:var(--txt2)}
+.ninput{border:none;border-bottom:1px solid var(--bdr2);border-radius:0;padding:7px 0;font-size:14px;font-weight:600;font-family:'Playfair Display',serif;color:var(--txt);background:transparent;outline:none;width:100%;transition:border-color 0.2s}
+.ninput:focus{border-bottom-color:var(--gold)}
+.save-input{width:100%;border:none;border-bottom:1px solid var(--bdr2);border-radius:0;padding:10px 0;font-size:14px;background:transparent;color:var(--txt);font-family:'Inter',sans-serif;outline:none;margin-bottom:16px;transition:border-color 0.2s}
+.save-input:focus{border-bottom-color:var(--gold)}
+.row-between{display:flex;justify-content:space-between;align-items:center}
+.divider{height:1px;background:var(--bdr);margin:16px 0}
+.badge{display:inline-block;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:500;font-family:'DM Mono',monospace;letter-spacing:0.3px}
+
+/* ── SCORE RING ── */
+.score-ring-wrap{display:flex;justify-content:center;margin:12px 0 16px}
+.score-ring{position:relative;width:100px;height:100px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring circle{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1)}
+.score-ring .bg-c{stroke:var(--bg4)}
+.score-ring .fg-c{stroke:url(#ringGrad)}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--txt);line-height:1}
+.score-lbl{font-size:9px;color:var(--txt3);margin-top:3px;font-family:'DM Mono',monospace;letter-spacing:0.5px;text-transform:uppercase}
+
+/* ── PROGRESS ── */
+.prog-wrap{background:var(--bg4);border-radius:99px;height:4px;overflow:hidden;margin:8px 0}
+.prog-fill{height:100%;border-radius:99px;background:var(--gold);transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
+
+/* ── BAR ── */
+.bar-row{margin-bottom:14px}
+.bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.bar-top span{font-size:12px;color:var(--txt2)}
+.bar-bg{background:var(--bg4);border-radius:99px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1)}
+
+/* ── MILESTONE ── */
+.m-dot{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--bdr)}
+.m-dot:last-child{border-bottom:none}
+.m-ico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--bg4)}
+.m-title{font-size:13px;font-weight:500;color:var(--txt)}
+.m-sub{font-size:11px;color:var(--txt3);margin-top:2px;font-family:'DM Mono',monospace}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--bg3);color:var(--txt2);padding:9px 20px;border-radius:99px;font-size:12px;font-weight:400;opacity:0;transition:all 0.28s cubic-bezier(0.34,1.56,0.64,1);z-index:9999;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.5);pointer-events:none;border:1px solid var(--bdr2);font-family:'DM Mono',monospace;letter-spacing:0.3px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── SETTINGS SHEET ── */
+#settings-sheet{position:fixed;inset:0;z-index:500;display:none}
+#settings-sheet.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px)}
+.sheet-body{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg2);border-radius:16px 16px 0 0;padding:20px 22px calc(20px + env(safe-area-inset-bottom,0px));animation:slideUp 0.28s cubic-bezier(0.34,1.56,0.64,1);border-top:1px solid var(--bdr2)}
+@keyframes slideUp{from{transform:translateX(-50%) translateY(100%)}to{transform:translateX(-50%) translateY(0)}}
+.sh-handle{width:32px;height:3px;background:var(--bdr2);border-radius:99px;margin:0 auto 20px}
+.sh-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--txt);margin-bottom:20px}
+.sw-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--bdr)}
+.sw-row:last-child{border-bottom:none}
+.sw-lbl{font-size:13px;font-weight:500;color:var(--txt)}
+.sw-sub{font-size:11px;color:var(--txt3);margin-top:2px;font-family:'DM Mono',monospace}
+.sw{position:relative;width:40px;height:22px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw-sl{position:absolute;inset:0;background:var(--bg4);border-radius:99px;cursor:pointer;transition:background 0.2s}
+.sw-sl:before{content:'';position:absolute;width:14px;height:14px;left:4px;top:4px;background:var(--txt3);border-radius:50%;transition:all 0.2s}
+.sw input:checked+.sw-sl{background:var(--gold)}
+.sw input:checked+.sw-sl:before{transform:translateX(18px);background:#fff}
+.orbis-credit{text-align:center;margin-top:22px;padding-top:14px;border-top:1px solid var(--bdr);font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace;letter-spacing:0.5px}
+
+/* ── COMPARE TABS ── */
+.ltab-row{display:flex;gap:6px;margin-bottom:20px}
+.ltab{flex:1;padding:9px 4px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:400;cursor:pointer;position:relative;transition:all 0.15s;background:transparent;color:var(--txt3)}
+.ltab:active{opacity:0.7}
+.ltab.on{background:var(--bg3);border-color:var(--bdr2);color:var(--txt);font-weight:500}
+.best-b{position:absolute;top:-7px;right:4px;background:var(--green);color:#001A0A;font-size:8px;border-radius:4px;padding:1px 6px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:0.3px}
+
+/* ── RATE EVENTS ── */
+.rev-ev{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.rev-ev input{border:none;border-bottom:1px solid var(--bdr2);border-radius:0;padding:4px 0;font-size:12px;font-family:'DM Mono',monospace;background:transparent;color:var(--txt);outline:none;flex:1;min-width:0}
+.rev-ev .rl{font-size:10px;color:var(--txt3);flex-shrink:0;font-family:'DM Mono',monospace}
+.rev-ev .delbtn{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:4px 8px;cursor:pointer;color:var(--red);font-size:11px;font-family:inherit;flex-shrink:0;transition:border-color 0.2s}
+.rev-ev .delbtn:active{border-color:var(--red)}
+
+/* ── SCEN CARD ── */
+.scen-card{border-radius:var(--r);padding:18px 0;border-bottom:1px solid var(--bdr);cursor:pointer;transition:opacity 0.15s;background:transparent}
+.scen-card:last-child{border-bottom:none}
+.scen-card:active{opacity:0.6}
+.scen-emi{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--txt);margin:8px 0 6px;letter-spacing:-1px;line-height:1}
+.scen-del{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--txt3);font-size:11px;font-family:inherit;transition:all 0.15s}
+.scen-del:active{border-color:var(--red);color:var(--red)}
+
+/* ── DEBT PLANNER ── */
+.debt-item{padding:16px 0;border-bottom:1px solid var(--bdr)}
+.debt-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.debt-del{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:4px 8px;cursor:pointer;color:var(--txt3);font-size:11px;font-family:inherit}
+.debt-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.debt-field label{font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace;display:block;margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase}
+
+/* ── PIE ── */
+canvas{display:block}
+
+/* ── HIDDEN ELEMENTS ── */
+#flat-note{display:none}
+#float-card{display:none}
+#stepup-card{display:block}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 24px}
+.empty-icon{font-size:40px;margin-bottom:16px;opacity:0.5}
+.empty-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--txt);margin-bottom:8px;font-weight:700}
+.empty-sub{font-size:12px;color:var(--txt3);line-height:1.7;font-family:'DM Mono',monospace;max-width:260px;margin:0 auto}
+
+/* ── COMING SOON ── */
+.coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55vh;text-align:center;padding:40px 24px}
+.cs-badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--txt3);border:1px solid var(--bdr2);border-radius:4px;padding:4px 12px;margin-bottom:20px}
+.cs-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--txt);margin-bottom:10px}
+.cs-sub{font-size:12px;color:var(--txt3);line-height:1.7;max-width:260px;font-family:'DM Mono',monospace}
+.cs-calcs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:20px;max-width:300px}
+.cs-pill{padding:4px 12px;border-radius:4px;border:1px solid var(--bdr);color:var(--txt3);font-size:11px;font-family:'DM Mono',monospace}
+
+/* ── SPLASH SCREEN ── */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.45s ease}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-mark{width:60px;height:60px;border-radius:14px;background:var(--goldL2);border:1px solid rgba(201,168,76,0.25);display:flex;align-items:center;justify-content:center;margin-bottom:24px;animation:splashPop 0.65s cubic-bezier(0.34,1.56,0.64,1) both}
+@keyframes splashPop{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}
+.splash-rr{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:-1px}
+.splash-name{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--txt);letter-spacing:-1px;margin-bottom:8px;animation:splashFadeUp 0.5s 0.25s ease both}
+.splash-name span{color:var(--gold)}
+.splash-tagline{font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3);letter-spacing:2.5px;margin-bottom:44px;animation:splashFadeUp 0.5s 0.35s ease both;text-transform:uppercase}
+@keyframes splashFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.splash-loader{display:flex;gap:7px;animation:splashFadeUp 0.5s 0.5s ease both}
+.splash-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0.25;animation:dotPulse 1.2s ease-in-out infinite}
+.splash-dot:nth-child(1){animation-delay:0s}
+.splash-dot:nth-child(2){animation-delay:0.2s}
+.splash-dot:nth-child(3){animation-delay:0.4s}
+@keyframes dotPulse{0%,100%{opacity:0.15;transform:scale(0.8)}50%{opacity:0.9;transform:scale(1.2)}}
+.splash-facts{position:absolute;bottom:36px;left:0;right:0;text-align:center;animation:splashFadeUp 0.5s 0.7s ease both}
+.splash-fact{font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3);letter-spacing:0.5px;padding:0 40px}
+
+/* ── RESPONSIVE — MOBILE SMALL (< 380px) ── */
+@media(max-width:380px){
+  .logo-name{font-size:16px}
+  .logo-sub{display:none}
+  .logo-mark{width:28px;height:28px}
+  .logo-rr{font-size:11px}
+  .curr-btn{font-size:10px;padding:4px 8px}
+  .hbtn{width:28px;height:28px;font-size:13px}
+  .cnb{font-size:11px;padding:7px 10px 8px}
+  #hdr{padding:11px 14px 0}
+  .screen{padding:16px 14px 36px}
+  .sub-nav{margin:0 -14px 20px;padding:0 14px}
+  .cat-nav{margin:0 -14px;padding:0 14px}
+  .hv{font-size:34px}
+  .hcv{font-size:11px}
+  .hcell{padding:10px 11px}
+  .card{padding:16px 14px}
+  .scell-v{font-size:13px}
+  .sl-vbtn{font-size:13px}
+  .pill{font-size:11px;padding:6px 10px}
+  .snb{font-size:11px;padding:7px 10px 8px}
+  .ins{font-size:11px;padding:10px 12px}
+  .btn-p{font-size:13px;padding:13px}
+  .ninput{font-size:13px}
+  .debt-fields{grid-template-columns:1fr 1fr}
+  .hgrid.g4{grid-template-columns:1fr 1fr}
+  .g2,.g3{border-radius:6px}
+  thead th{font-size:9px;padding:8px 7px}
+  tbody td{font-size:10px;padding:8px 7px}
+}
+
+/* ── RESPONSIVE — MOBILE STANDARD (380–480px) ── */
+@media(min-width:380px) and (max-width:480px){
+  .hv{font-size:38px}
+  .hgrid.g4{grid-template-columns:1fr 1fr}
+  .debt-fields{grid-template-columns:1fr 1fr}
+}
+
+/* ── RESPONSIVE — TABLET PORTRAIT (480px+) ── */
+@media(min-width:480px){
+  #app{max-width:720px}
+  #hdr{padding:16px 24px 0}
+  .screen{padding:24px 24px 44px}
+  .sub-nav{margin:0 -24px 26px;padding:0 24px}
+  .cat-nav{margin:0 -24px;padding:0 24px}
+  .logo-name{font-size:21px}
+  .logo-mark{width:34px;height:34px}
+  .logo-rr{font-size:14px}
+  .cnb{font-size:13px;padding:10px 16px 11px}
+  .hbtn{width:34px;height:34px}
+  .hv{font-size:50px}
+  .hcv{font-size:14px}
+  .hcell{padding:13px 15px}
+  .card{padding:24px 22px;margin-bottom:16px}
+  .scell-v{font-size:17px}
+  .scell{padding:15px 16px}
+  .sl-lbl{font-size:13px}
+  .sl-vbtn{font-size:16px}
+  .sl-wrap{margin-bottom:26px}
+  .pill{font-size:13px;padding:8px 14px}
+  .snb{font-size:12px;padding:9px 14px 10px}
+  .ins{font-size:13px;padding:13px 15px}
+  .btn-p{font-size:15px;padding:15px}
+  .ninput{font-size:15px}
+  .hgrid.g3{grid-template-columns:1fr 1fr 1fr}
+  .hgrid.g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .debt-fields{grid-template-columns:1fr 1fr 1fr}
+  thead th{font-size:11px;padding:11px 12px}
+  tbody td{font-size:12px;padding:10px 12px}
+  .scen-emi{font-size:30px}
+  .score-ring{width:110px;height:110px}
+  .score-num{font-size:24px}
+}
+
+/* ── RESPONSIVE — TABLET LANDSCAPE (768px+) ── */
+@media(min-width:768px){
+  #app{max-width:860px}
+  #hdr{padding:18px 32px 0}
+  .screen{padding:28px 32px 48px}
+  .sub-nav{margin:0 -32px 28px;padding:0 32px}
+  .cat-nav{margin:0 -32px;padding:0 32px}
+  .logo-name{font-size:23px}
+  .hv{font-size:56px}
+  .hcv{font-size:15px}
+  .card{padding:28px 26px;margin-bottom:18px}
+  .scell-v{font-size:18px}
+  .scell{padding:16px 18px}
+  .sl-lbl{font-size:14px}
+  .sl-vbtn{font-size:17px}
+  .pill{font-size:13px;padding:8px 16px}
+  .btn-p{font-size:15px;padding:16px}
+  .ninput{font-size:16px}
+  .g2,.g3{gap:1px}
+  .hgrid{gap:1px}
+  thead th{font-size:12px;padding:12px 14px}
+  tbody td{font-size:12px;padding:11px 14px}
+  .ins{font-size:13px}
+  .snb{font-size:13px;padding:10px 18px 11px}
+  .cnb{font-size:13px;padding:10px 18px 11px}
+  .curr-dd{min-width:240px;max-height:360px}
+}
+
+/* ── RESPONSIVE — LARGE (1024px+) ── */
+@media(min-width:1024px){
+  #app{max-width:980px}
+  .hv{font-size:62px}
+  .screen{padding:32px 40px 56px}
+  #hdr{padding:20px 40px 0}
+  .sub-nav{margin:0 -40px 30px;padding:0 40px}
+  .cat-nav{margin:0 -40px;padding:0 40px}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-mark"><div class="splash-rr">rr</div></div>
+  <div class="splash-name">Finan<span>zerr</span></div>
+  <div class="splash-tagline">FINANCIAL CALCULATOR SUITE</div>
+  <div class="splash-loader">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
+  <div class="splash-facts">
+    <div class="splash-fact" id="splash-fact-txt">Initialising calculators...</div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- SETTINGS SHEET -->
+<div id="settings-sheet">
+  <div class="sheet-bg" onclick="closeSettings()"></div>
+  <div class="sheet-body">
+    <div class="sh-handle"></div>
+    <div class="sh-title">Preferences</div>
+    <div class="sw-row">
+      <div><div class="sw-lbl">🔊 Sound Effects</div><div class="sw-sub">Subtle audio feedback</div></div>
+      <label class="sw"><input type="checkbox" id="sw-sound" checked onchange="PREF.sound=this.checked"><span class="sw-sl"></span></label>
+    </div>
+    <div class="sw-row">
+      <div><div class="sw-lbl">📳 Haptic Feedback</div><div class="sw-sub">Vibration on key actions</div></div>
+      <label class="sw"><input type="checkbox" id="sw-haptic" checked onchange="PREF.haptic=this.checked"><span class="sw-sl"></span></label>
+    </div>
+    <div class="sw-row">
+      <div><div class="sw-lbl">✨ Animations</div><div class="sw-sub">Number pops & transitions</div></div>
+      <label class="sw"><input type="checkbox" id="sw-anim" checked onchange="PREF.anim=this.checked"><span class="sw-sl"></span></label>
+    </div>
+    <div class="orbis-credit">Powered by <strong>Orbis App Company</strong> · Finanzerr v1.0</div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div id="hdr">
+    <div class="hdr-top">
+      <div class="logo">
+        <div class="logo-mark"><div class="logo-rr">rr</div></div>
+        <div class="logo-text">
+          <div class="logo-name">Finan<span>zerr</span></div>
+          <div class="logo-sub">FINANCIAL CALCULATOR SUITE</div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <div class="curr-wrap">
+          <button class="curr-btn" onclick="toggleCurr()">
+            <span id="curr-lbl">₹ INR</span><span class="arr">▾</span>
+          </button>
+          <div id="curr-dd">
+            <div class="curr-search"><input type="text" placeholder="Search currencies..." id="curr-search-inp" oninput="filterCurr(this.value)"></div>
+            <div class="curr-list" id="curr-list"></div>
+          </div>
+        </div>
+        <button class="hbtn" onclick="openSettings()">⚙️</button>
+      </div>
+    </div>
+    <!-- Category Nav -->
+    <div class="cat-nav">
+      <button class="cnb active" data-cat="loans" onclick="setCat('loans',this)"><span class="ci">💳</span> Loans</button>
+      <button class="cnb" data-cat="invest" onclick="setCat('invest',this)"><span class="ci">📈</span> Invest</button>
+      <button class="cnb" data-cat="property" onclick="setCat('property',this)"><span class="ci">🏠</span> Property</button>
+      <button class="cnb" data-cat="savings" onclick="setCat('savings',this)"><span class="ci">💰</span> Savings</button>
+      <button class="cnb" data-cat="goals" onclick="setCat('goals',this)"><span class="ci">🎯</span> Goals</button>
+      <button class="cnb" data-cat="saved" id="cnb-saved" onclick="setCat('saved',this)"><span class="ci">💾</span> Saved</button>
+    </div>
+  </div>
+
+  <!-- SCROLL CONTENT -->
+  <div id="content">
+
+    <!-- ══ LOANS ══ -->
+    <div class="screen active" id="screen-loans">
+      <div class="sub-nav" id="loans-subnav">
+        <button class="snb active" onclick="setLoansTab('emi',this)">EMI</button>
+        <button class="snb" onclick="setLoansTab('prepay',this)">Prepayment</button>
+        <button class="snb" onclick="setLoansTab('compare',this)">Compare</button>
+        <button class="snb" onclick="setLoansTab('schedule',this)">Schedule</button>
+        <button class="snb" onclick="setLoansTab('eligibility',this)">Eligibility</button>
+        <button class="snb" onclick="setLoansTab('debtpay',this)">Debt Payoff</button>
+      </div>
+
+      <!-- EMI SUB-SCREEN -->
+      <div id="ls-emi">
+        <!-- Interest type -->
+        <div style="display:flex;gap:6px;margin-bottom:14px">
+          <button class="pill on" id="it-reducing" onclick="setIntType(this,'reducing')">📉 Reducing</button>
+          <button class="pill" id="it-flat" onclick="setIntType(this,'flat')">📋 Flat Rate</button>
+          <button class="pill" id="it-floating" onclick="setIntType(this,'floating')">🌊 Floating</button>
+        </div>
+
+        <div class="hero">
+          <div class="hero-bg-pattern"></div><div class="hero-bg-pattern2"></div>
+          <div class="hl">MONTHLY EMI</div>
+          <div class="hv" id="e-emi">₹0</div>
+          <div class="hsub" id="e-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">PRINCIPAL</div><div class="hcv" style="color:var(--blue)" id="e-prin">₹0</div></div>
+            <div class="hcell"><div class="hcl">INTEREST</div><div class="hcv" style="color:var(--gold)" id="e-int">₹0</div></div>
+            <div class="hcell"><div class="hcl">TOTAL PAY</div><div class="hcv" style="color:var(--green)" id="e-tot">₹0</div></div>
+          </div>
+        </div>
+
+        <div id="flat-note" class="ins info"><span class="ins-ico">ℹ️</span><span>Flat rate charges interest on full principal. Effective reducing rate ≈ <b id="eff-rate" style="color:var(--gold)">0%</b></span></div>
+
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Loan Configuration</div>
+          <div id="sl-amount"></div>
+          <div id="sl-rate"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div id="sl-years"></div>
+            <div id="sl-months"></div>
+          </div>
+          <button class="btn-sec" onclick="resetAll()">↺ Reset to Defaults</button>
+        </div>
+
+        <div id="float-card" class="card">
+          <div class="row-between" style="margin-bottom:10px">
+            <div class="card-title" style="margin-bottom:0"><span class="ct-ico">🌊</span>Rate Change Events</div>
+            <button onclick="addRateEvt()" style="background:var(--goldL);border:1px solid var(--gold);border-radius:8px;padding:5px 11px;font-size:11px;font-weight:600;color:var(--gold);cursor:pointer;font-family:inherit">+ Add</button>
+          </div>
+          <p style="font-size:11px;color:var(--txt3);margin-bottom:10px;font-family:'DM Mono',monospace">Simulate RBI rate changes at specific months</p>
+          <div id="rate-evts"></div>
+        </div>
+
+        <!-- Loan Health Score -->
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">💳</span>Loan Health Score</div>
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg viewBox="0 0 100 100" width="110" height="110">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#C9A84C"/>
+                    <stop offset="100%" stop-color="#3ECF8E"/>
+                  </linearGradient>
+                </defs>
+                <circle class="bg-c" cx="50" cy="50" r="42"/>
+                <circle class="fg-c" id="ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+              </svg>
+              <div class="score-center">
+                <div class="score-num" id="score-num">0</div>
+                <div class="score-lbl" id="score-lbl">—</div>
+              </div>
+            </div>
+          </div>
+          <div id="score-desc" style="font-size:12px;color:var(--txt3);text-align:center;line-height:1.5;font-family:'DM Mono',monospace"></div>
+        </div>
+
+        <!-- Pie -->
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🥧</span>Principal vs Interest</div>
+          <div style="display:flex;justify-content:center;margin:4px 0">
+            <canvas id="pie" width="180" height="180"></canvas>
+          </div>
+          <div style="display:flex;justify-content:center;gap:20px;margin-top:8px">
+            <span style="font-size:12px;color:var(--txt2)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--blue);margin-right:6px;vertical-align:middle"></span><span id="pie-p">Principal</span></span>
+            <span style="font-size:12px;color:var(--txt2)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--gold);margin-right:6px;vertical-align:middle"></span><span id="pie-i">Interest</span></span>
+          </div>
+        </div>
+
+        <!-- True Cost -->
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">💸</span>True Cost of Loan</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:12px;line-height:1.5;font-family:'DM Mono',monospace">Add all charges to reveal your effective rate.</p>
+          <div class="g2" style="margin-bottom:10px">
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Processing Fee</div><input class="ninput" id="proc-fee" type="number" value="0" oninput="updateTrueCost()"></div>
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">GST on Fee (%)</div><input class="ninput" id="gst-pct" type="number" value="0" oninput="updateTrueCost()"></div>
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Annual Insurance</div><input class="ninput" id="insurance" type="number" value="0" oninput="updateTrueCost()"></div>
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Other Charges</div><input class="ninput" id="other-charges" type="number" value="0" oninput="updateTrueCost()"></div>
+          </div>
+          <div id="true-cost-result"></div>
+        </div>
+
+        <div id="insights-wrap"></div>
+
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">💾</span>Save Scenario</div>
+          <input class="save-input" id="scen-name" placeholder="e.g. HDFC Home Loan 8.5%">
+          <button class="btn-p" id="save-btn" onclick="saveScenario()">Save This Scenario</button>
+        </div>
+
+        <div class="card" id="saved-card">
+          <div class="card-title"><span class="ct-ico">📂</span>Saved Scenarios</div>
+          <div id="saved-list-inline"></div>
+        </div>
+      </div>
+
+      <!-- PREPAY SUB-SCREEN -->
+      <div id="ls-prepay" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🔁</span>Prepayment Simulator</div>
+          <div class="ins info" style="margin-bottom:14px"><span class="ins-ico">📌</span><span id="pp-base">—</span></div>
+          <div id="sl-prepay"></div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Frequency</div>
+          <div class="pill-row" style="margin-bottom:0">
+            <button class="pill" id="pf-onetime" onclick="setFreq('onetime')">One-Time</button>
+            <button class="pill on" id="pf-yearly" onclick="setFreq('yearly')">Yearly</button>
+            <button class="pill" id="pf-monthly" onclick="setFreq('monthly')">Monthly</button>
+          </div>
+        </div>
+
+        <div class="card" id="stepup-card">
+          <div class="card-title"><span class="ct-ico">📈</span>Step-Up Prepayment</div>
+          <div class="pill-row" style="margin-bottom:14px">
+            <button class="pill on" id="su-none" onclick="setStepUp('none')">None</button>
+            <button class="pill" id="su-fixed" onclick="setStepUp('fixed')">Fixed ₹</button>
+            <button class="pill" id="su-pct" onclick="setStepUp('pct')">% Increase</button>
+          </div>
+          <div id="su-fixed-wrap" style="display:none">
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Fixed Increment</div>
+            <input class="ninput" id="su-fixed-val" type="number" value="5000" oninput="S.stepUpFixed=parseFloat(this.value)||0;refreshPrepay()" style="margin-bottom:10px">
+            <div class="pill-row">
+              <button class="pill on" id="su-freq-monthly" onclick="setSuFreq('monthly')">Monthly</button>
+              <button class="pill" id="su-freq-yearly" onclick="setSuFreq('yearly')">Yearly</button>
+            </div>
+          </div>
+          <div id="su-pct-wrap" style="display:none">
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">% Increase</div>
+            <input class="ninput" id="su-pct-val" type="number" value="10" oninput="S.stepUpPct=parseFloat(this.value)||0;refreshPrepay()" style="margin-bottom:10px">
+            <div class="pill-row">
+              <button class="pill on" id="su-pfreq-monthly" onclick="setSuFreq('monthly')">Monthly</button>
+              <button class="pill" id="su-pfreq-yearly" onclick="setSuFreq('yearly')">Yearly</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero" style="background:linear-gradient(140deg,#0A1A12 0%,#0D2018 100%);border-color:rgba(62,207,142,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">INTEREST SAVED</div>
+          <div class="hv" id="pp-saved" style="color:var(--green)">₹0</div>
+          <div style="height:10px"></div>
+          <div class="hgrid g4">
+            <div class="hcell"><div class="hcl">MO. SAVED</div><div class="hcv" style="color:var(--green)" id="pp-mo-s">—</div></div>
+            <div class="hcell"><div class="hcl">NEW TENURE</div><div class="hcv" style="color:var(--txt)" id="pp-ten">—</div></div>
+            <div class="hcell"><div class="hcl">DURATION</div><div class="hcv" style="color:var(--txt)" id="pp-dur">—</div></div>
+            <div class="hcell"><div class="hcl">SAVING %</div><div class="hcv" style="color:var(--gold)" id="pp-pct">0%</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">📊</span>Interest Comparison</div>
+          <div class="bar-row">
+            <div class="bar-top"><span>Without Prepayment</span><b id="pp-b1v" style="color:var(--gold)">₹0</b></div>
+            <div class="bar-bg"><div class="bar-fill" id="pp-b1" style="background:var(--gold);width:100%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>With Prepayment</span><b id="pp-b2v" style="color:var(--green)">₹0</b></div>
+            <div class="bar-bg"><div class="bar-fill" id="pp-b2" style="background:var(--green);width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚡</span>Part-Pay vs Foreclose</div>
+          <div id="sl-lumpsum"></div>
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Foreclosure Penalty (%)</div>
+          <input class="ninput" id="fore-pen" type="number" value="2" style="margin-bottom:12px" oninput="updateFore()">
+          <div id="fore-result"></div>
+        </div>
+      </div>
+
+      <!-- COMPARE SUB-SCREEN -->
+      <div id="ls-compare" style="display:none">
+        <div class="ltab-row">
+          <button class="ltab on" id="lt-0" onclick="setCmpTab(0)">Loan A<span class="best-b" id="cb-0" style="display:none">BEST</span></button>
+          <button class="ltab" id="lt-1" onclick="setCmpTab(1)">Loan B<span class="best-b" id="cb-1" style="display:none">BEST</span></button>
+          <button class="ltab" id="lt-2" onclick="setCmpTab(2)">Loan C<span class="best-b" id="cb-2" style="display:none">BEST</span></button>
+        </div>
+        <div class="card">
+          <div id="cmp-sl-amt"></div>
+          <div id="cmp-sl-rate"></div>
+          <div id="cmp-sl-yrs"></div>
+          <div style="border-radius:10px;padding:14px;border:1px solid var(--gold);background:var(--goldL)">
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:3px;font-family:'DM Mono',monospace">Monthly EMI</div>
+            <div class="hv" style="font-size:32px" id="cmp-emi">₹0</div>
+            <div style="font-size:11px;color:var(--txt3);margin-top:4px;font-family:'DM Mono',monospace" id="cmp-det">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚖️</span>Break-Even Analyzer</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:10px;font-family:'DM Mono',monospace">Enter switching cost to find break-even point.</p>
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Total Switching Cost</div>
+          <input class="ninput" id="switch-cost" type="number" value="25000" style="margin-bottom:12px" oninput="updateBE()">
+          <div id="be-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">📋</span>All Loans Summary</div>
+          <div id="cmp-summary"></div>
+        </div>
+      </div>
+
+      <!-- SCHEDULE SUB-SCREEN -->
+      <div id="ls-schedule" style="display:none">
+        <div class="g2" id="amort-stats" style="margin-bottom:12px"></div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🎯</span>Milestone Tracker</div>
+          <div class="row-between" style="margin-bottom:5px">
+            <span style="font-size:12px;color:var(--txt2)">Principal Repaid</span>
+            <b id="ms-pct" style="color:var(--gold);font-family:'DM Mono',monospace">0%</b>
+          </div>
+          <div class="prog-wrap"><div class="prog-fill" id="ms-bar" style="width:0%"></div></div>
+          <div style="font-size:10px;color:var(--txt3);margin-top:3px;margin-bottom:12px;font-family:'DM Mono',monospace" id="ms-sub">₹0 of ₹0</div>
+          <div id="ms-list"></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="tbl-wrap" style="overflow-x:auto">
+            <table style="min-width:340px">
+              <thead><tr>
+                <th style="text-align:left;padding-left:14px">Mo</th>
+                <th>Principal</th><th>Interest</th><th style="color:var(--green)">Prepay</th><th>Balance</th>
+              </tr></thead>
+              <tbody id="amort-body"></tbody>
+            </table>
+          </div>
+          <div class="pag">
+            <button class="pbtn off" id="pag-p" onclick="goPage(-1)">← Prev</button>
+            <span class="pmid" id="pag-inf">1/1</span>
+            <button class="pbtn on" id="pag-n" onclick="goPage(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ELIGIBILITY SUB-SCREEN -->
+      <div id="ls-eligibility" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🏦</span>Loan Eligibility</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;font-family:'DM Mono',monospace">Based on income, existing debts & DTI limit.</p>
+          <div id="sl-income"></div>
+          <div id="sl-xemi"></div>
+          <div id="sl-rrate"></div>
+          <div id="sl-ryrs"></div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Debt-to-Income Limit</div>
+          <div class="pill-row" style="margin-bottom:10px">
+            <button class="pill on" id="dti-40" onclick="setDTI(40,this)">40%</button>
+            <button class="pill" id="dti-50" onclick="setDTI(50,this)">50%</button>
+            <button class="pill" id="dti-60" onclick="setDTI(60,this)">60%</button>
+            <button class="pill" id="dti-custom" onclick="setDTICustom(this)">Custom</button>
+          </div>
+          <div id="dti-custom-wrap" style="display:none;margin-bottom:12px">
+            <input class="ninput" id="dti-custom-val" type="number" min="1" max="100" placeholder="e.g. 45" oninput="applyCustomDTI()">
+          </div>
+        </div>
+        <div class="hero" style="background:linear-gradient(140deg,#0A0F1A 0%,#0D1522 100%)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">MAX LOAN ELIGIBILITY</div>
+          <div class="hv" id="rev-max">₹0</div>
+          <div style="height:10px"></div>
+          <div class="hgrid g4">
+            <div class="hcell"><div class="hcl">AVAIL EMI</div><div class="hcv" style="color:var(--green)" id="rev-emi">₹0</div></div>
+            <div class="hcell"><div class="hcl">CURR DTI</div><div class="hcv" style="color:var(--gold)" id="rev-dti">0%</div></div>
+            <div class="hcell"><div class="hcl">RATE</div><div class="hcv" style="color:var(--blue)" id="rev-rate">0%</div></div>
+            <div class="hcell"><div class="hcl">TENURE</div><div class="hcv" style="color:var(--blue)" id="rev-ten">—</div></div>
+          </div>
+        </div>
+        <div id="dti-ins" class="ins tip" style="margin-bottom:12px"><span class="ins-ico">✅</span><span id="dti-ins-txt">—</span></div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🧮</span>EMI → Max Loan</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:12px;font-family:'DM Mono',monospace">Know your target EMI? Find the max loan.</p>
+          <div id="sl-temi"></div>
+          <div style="background:var(--goldL);border-radius:10px;padding:12px;border:1px solid var(--gold)">
+            <div style="font-size:10px;color:var(--txt3);margin-bottom:3px;font-family:'DM Mono',monospace">MAX LOAN FOR THIS EMI</div>
+            <div class="hv" style="font-size:28px" id="rev-direct">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEBT PAYOFF SUB-SCREEN -->
+      <div id="ls-debtpay" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🗓️</span>Debt Payoff Planner</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;font-family:'DM Mono',monospace">Add all your debts. We'll show you the fastest path to freedom.</p>
+          <div id="debt-list"></div>
+          <button onclick="addDebt()" style="width:100%;padding:10px;background:var(--goldL);border:1px dashed var(--gold);border-radius:10px;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:14px">+ Add Debt</button>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Payoff Strategy</div>
+          <div class="pill-row" style="margin-bottom:14px">
+            <button class="pill on" id="strat-avalanche" onclick="setStrat('avalanche')">🏔️ Avalanche</button>
+            <button class="pill" id="strat-snowball" onclick="setStrat('snowball')">⛄ Snowball</button>
+          </div>
+          <div class="ins info" style="margin-bottom:12px">
+            <span class="ins-ico">💡</span>
+            <span id="strat-desc">Avalanche: pay highest interest first. Mathematically optimal — saves the most money.</span>
+          </div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:5px">Extra Monthly Payment</div>
+          <input class="ninput" id="extra-pay" type="number" value="0" placeholder="0" style="margin-bottom:14px" oninput="refreshDebtPayoff()">
+          <button class="btn-p" onclick="refreshDebtPayoff()">Calculate Payoff Plan</button>
+        </div>
+        <div id="debt-result"></div>
+      </div>
+    </div>
+
+    <!-- ══ INVEST ══ -->
+    <div class="screen" id="screen-invest">
+      <div class="sub-nav">
+        <button class="snb active" onclick="setInvestTab('sip',this)">SIP</button>
+        <button class="snb" onclick="setInvestTab('stepsip',this)">Step-Up SIP</button>
+        <button class="snb" onclick="setInvestTab('lumpsum',this)">Lumpsum</button>
+        <button class="snb" onclick="setInvestTab('goalsip',this)">Goal SIP</button>
+        <button class="snb" onclick="setInvestTab('swp',this)">SWP</button>
+      </div>
+
+      <!-- SIP -->
+      <div id="iv-sip">
+        <div class="hero" style="background:linear-gradient(140deg,#0A0F1A 0%,#101828 100%);border-color:rgba(74,158,255,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">FUTURE CORPUS</div>
+          <div class="hv" id="sip-corpus" style="color:var(--blue)">₹0</div>
+          <div class="hsub" id="sip-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">INVESTED</div><div class="hcv" style="color:var(--txt)" id="sip-invested">₹0</div></div>
+            <div class="hcell"><div class="hcl">RETURNS</div><div class="hcv" style="color:var(--green)" id="sip-returns">₹0</div></div>
+            <div class="hcell"><div class="hcl">GAIN %</div><div class="hcv" style="color:var(--gold)" id="sip-gainpct">0%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>SIP Configuration</div>
+          <div id="sl-sip-amt"></div>
+          <div id="sl-sip-rate"></div>
+          <div id="sl-sip-yrs"></div>
+          <div id="sip-result-detail"></div>
+          <div style="margin-top:14px"><input class="save-input" id="sip-savename" placeholder="Scenario name e.g. Nifty SIP 20yr"><button class="btn-p" onclick="saveUniversal('invest','sip')">💾 Save Scenario</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">📊</span>Wealth Breakdown</div>
+          <div style="display:flex;justify-content:center;margin:4px 0"><canvas id="sip-pie" width="180" height="180"></canvas></div>
+          <div style="display:flex;justify-content:center;gap:20px;margin-top:8px">
+            <span style="font-size:12px;color:var(--txt2)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--blue);margin-right:6px;vertical-align:middle"></span><span id="sip-pie-inv">Invested</span></span>
+            <span style="font-size:12px;color:var(--txt2)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--green);margin-right:6px;vertical-align:middle"></span><span id="sip-pie-ret">Returns</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP-UP SIP -->
+      <div id="iv-stepsip" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#0A1A12 0%,#0D2018 100%);border-color:rgba(62,207,142,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">STEP-UP CORPUS</div>
+          <div class="hv" id="ssip-corpus" style="color:var(--green)">₹0</div>
+          <div class="hsub" id="ssip-sub">vs regular SIP</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">INVESTED</div><div class="hcv" style="color:var(--txt)" id="ssip-invested">₹0</div></div>
+            <div class="hcell"><div class="hcl">EXTRA GAIN</div><div class="hcv" style="color:var(--green)" id="ssip-extra">₹0</div></div>
+            <div class="hcell"><div class="hcl">FINAL YEAR SIP</div><div class="hcv" style="color:var(--gold)" id="ssip-finalsip">₹0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Step-Up Configuration</div>
+          <div id="sl-ssip-amt"></div>
+          <div id="sl-ssip-rate"></div>
+          <div id="sl-ssip-yrs"></div>
+          <div id="sl-ssip-stepup"></div>
+          <div id="ssip-result"></div>
+          <div style="margin-top:14px"><input class="save-input" id="ssip-savename" placeholder="Scenario name e.g. Step-Up SIP 15%"><button class="btn-p" onclick="saveUniversal('invest','stepsip')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- LUMPSUM -->
+      <div id="iv-lumpsum" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#150A00 0%,#241500 100%);border-color:rgba(201,168,76,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">FUTURE VALUE</div>
+          <div class="hv" id="ls-fv" style="color:var(--gold)">₹0</div>
+          <div class="hsub" id="ls-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">INVESTED</div><div class="hcv" style="color:var(--txt)" id="ls-inv">₹0</div></div>
+            <div class="hcell"><div class="hcl">PROFIT</div><div class="hcv" style="color:var(--green)" id="ls-profit">₹0</div></div>
+            <div class="hcell"><div class="hcl">CAGR</div><div class="hcv" style="color:var(--gold)" id="ls-cagr">0%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Investment Details</div>
+          <div id="sl-ls-amt"></div>
+          <div id="sl-ls-rate"></div>
+          <div id="sl-ls-yrs"></div>
+          <div id="ls-milestones"></div>
+          <div style="margin-top:14px"><input class="save-input" id="ls-savename" placeholder="Scenario name e.g. Nifty 50 Lumpsum"><button class="btn-p" onclick="saveUniversal('invest','lumpsum')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- GOAL SIP -->
+      <div id="iv-goalsip" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#120A1A 0%,#1A0D28 100%);border-color:rgba(167,139,250,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">REQUIRED MONTHLY SIP</div>
+          <div class="hv" id="gsip-sip" style="color:var(--purple)">₹0</div>
+          <div class="hsub" id="gsip-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">GOAL</div><div class="hcv" style="color:var(--txt)" id="gsip-goal">₹0</div></div>
+            <div class="hcell"><div class="hcl">TOTAL INVEST</div><div class="hcv" style="color:var(--blue)" id="gsip-tot">₹0</div></div>
+            <div class="hcell"><div class="hcl">RETURNS</div><div class="hcv" style="color:var(--green)" id="gsip-ret">₹0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🎯</span>Goal Configuration</div>
+          <div id="sl-gsip-goal"></div>
+          <div id="sl-gsip-rate"></div>
+          <div id="sl-gsip-yrs"></div>
+          <div id="gsip-insight"></div>
+          <div style="margin-top:14px"><input class="save-input" id="gsip-savename" placeholder="Scenario name e.g. Child Education Fund"><button class="btn-p" onclick="saveUniversal('invest','goalsip')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- SWP -->
+      <div id="iv-swp" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#1A0A0A 0%,#280D0D 100%);border-color:rgba(255,90,90,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">CORPUS LASTS UNTIL</div>
+          <div class="hv" id="swp-months" style="color:var(--red)">0 yrs</div>
+          <div class="hsub" id="swp-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">CORPUS</div><div class="hcv" style="color:var(--txt)" id="swp-corpus">₹0</div></div>
+            <div class="hcell"><div class="hcl">TOTAL WITHDRAWN</div><div class="hcv" style="color:var(--red)" id="swp-withdrawn">₹0</div></div>
+            <div class="hcell"><div class="hcl">FINAL BALANCE</div><div class="hcv" style="color:var(--gold)" id="swp-final">₹0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>SWP Configuration</div>
+          <div id="sl-swp-corpus"></div>
+          <div id="sl-swp-withdrawal"></div>
+          <div id="sl-swp-rate"></div>
+          <div id="sl-swp-yrs"></div>
+          <div id="swp-result"></div>
+          <div style="margin-top:14px"><input class="save-input" id="swp-savename" placeholder="Scenario name e.g. Retirement SWP"><button class="btn-p" onclick="saveUniversal('invest','swp')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROPERTY ══ -->
+    <div class="screen" id="screen-property">
+      <div class="sub-nav">
+        <button class="snb active" onclick="setPropTab('rentvbuy',this)">Rent vs Buy</button>
+        <button class="snb" onclick="setPropTab('afford',this)">Affordability</button>
+      </div>
+
+      <!-- RENT VS BUY -->
+      <div id="pv-rentvbuy">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🏠</span>Rent vs Buy Analysis</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;font-family:'DM Mono',monospace">True 10-year cost comparison including opportunity cost.</p>
+          <div id="sl-rvb-price"></div>
+          <div id="sl-rvb-down"></div>
+          <div id="sl-rvb-rate"></div>
+          <div id="sl-rvb-yrs"></div>
+          <div id="sl-rvb-rent"></div>
+          <div id="sl-rvb-rentrise"></div>
+          <div id="sl-rvb-appreciation"></div>
+          <div id="sl-rvb-invest"></div>
+        </div>
+        <div id="rvb-hero"></div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">📊</span>10-Year Cost Breakdown</div>
+          <div id="rvb-detail"></div>
+          <div style="margin-top:14px"><input class="save-input" id="rvb-savename" placeholder="Scenario name e.g. Mumbai 2BHK Analysis"><button class="btn-p" onclick="saveUniversal('property','rentvbuy')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- AFFORDABILITY -->
+      <div id="pv-afford" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">💰</span>Home Affordability</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;font-family:'DM Mono',monospace">Max property you can afford based on income & savings.</p>
+          <div id="sl-aff-income"></div>
+          <div id="sl-aff-savings"></div>
+          <div id="sl-aff-rate"></div>
+          <div id="sl-aff-yrs"></div>
+          <div id="sl-aff-dti"></div>
+        </div>
+        <div id="aff-hero"></div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">📋</span>Breakdown</div>
+          <div id="aff-detail"></div>
+          <div style="margin-top:14px"><input class="save-input" id="aff-savename" placeholder="Scenario name e.g. Bangalore Home 2025"><button class="btn-p" onclick="saveUniversal('property','afford')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SAVINGS ══ -->
+    <div class="screen" id="screen-savings">
+      <div class="sub-nav">
+        <button class="snb active" onclick="setSavingsTab('fd',this)">FD / RD</button>
+        <button class="snb" onclick="setSavingsTab('compound',this)">Compound</button>
+        <button class="snb" onclick="setSavingsTab('inflation',this)">Inflation</button>
+        <button class="snb" onclick="setSavingsTab('tax',this)">Income Tax</button>
+      </div>
+
+      <!-- FD / RD -->
+      <div id="sv-fd">
+        <div style="display:flex;gap:6px;margin-bottom:14px">
+          <button class="pill on" id="fd-type-fd" onclick="setFDType('fd')">Fixed Deposit</button>
+          <button class="pill" id="fd-type-rd" onclick="setFDType('rd')">Recurring Deposit</button>
+        </div>
+        <div class="hero" style="background:linear-gradient(140deg,#150A00 0%,#1F1000 100%);border-color:rgba(201,168,76,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">MATURITY AMOUNT</div>
+          <div class="hv" id="fd-maturity" style="color:var(--gold)">₹0</div>
+          <div class="hsub" id="fd-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">PRINCIPAL</div><div class="hcv" style="color:var(--txt)" id="fd-principal">₹0</div></div>
+            <div class="hcell"><div class="hcl">INTEREST EARNED</div><div class="hcv" style="color:var(--green)" id="fd-interest">₹0</div></div>
+            <div class="hcell"><div class="hcl">EFFECTIVE YIELD</div><div class="hcv" style="color:var(--gold)" id="fd-yield">0%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Deposit Configuration</div>
+          <div id="sl-fd-amt"></div>
+          <div id="sl-fd-rate"></div>
+          <div id="sl-fd-yrs"></div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Compounding Frequency</div>
+          <div class="pill-row" style="margin-bottom:14px">
+            <button class="pill" id="fdc-monthly" onclick="setFDComp('monthly')">Monthly</button>
+            <button class="pill on" id="fdc-quarterly" onclick="setFDComp('quarterly')">Quarterly</button>
+            <button class="pill" id="fdc-annually" onclick="setFDComp('annually')">Annually</button>
+          </div>
+          <div id="fd-result-detail"></div>
+          <div style="margin-top:14px"><input class="save-input" id="fd-savename" placeholder="Scenario name e.g. SBI FD 7.1%"><button class="btn-p" onclick="saveUniversal('savings','fd')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- COMPOUND INTEREST -->
+      <div id="sv-compound" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#0A0F1A 0%,#0D1520 100%);border-color:rgba(74,158,255,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">FINAL AMOUNT</div>
+          <div class="hv" id="ci-final" style="color:var(--blue)">₹0</div>
+          <div class="hsub" id="ci-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">PRINCIPAL</div><div class="hcv" style="color:var(--txt)" id="ci-principal">₹0</div></div>
+            <div class="hcell"><div class="hcl">INTEREST</div><div class="hcv" style="color:var(--green)" id="ci-interest">₹0</div></div>
+            <div class="hcell"><div class="hcl">MULTIPLIER</div><div class="hcv" style="color:var(--gold)" id="ci-multi">0x</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Configuration</div>
+          <div id="sl-ci-principal"></div>
+          <div id="sl-ci-rate"></div>
+          <div id="sl-ci-yrs"></div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Compounding</div>
+          <div class="pill-row" style="margin-bottom:14px">
+            <button class="pill" id="ci-daily" onclick="setCIComp(365,'ci-daily')">Daily</button>
+            <button class="pill" id="ci-monthly" onclick="setCIComp(12,'ci-monthly')">Monthly</button>
+            <button class="pill on" id="ci-quarterly" onclick="setCIComp(4,'ci-quarterly')">Quarterly</button>
+            <button class="pill" id="ci-annually" onclick="setCIComp(1,'ci-annually')">Annually</button>
+          </div>
+          <div id="ci-rule72"></div>
+          <div style="margin-top:14px"><input class="save-input" id="ci-savename" placeholder="Scenario name e.g. PPF Compound 7.1%"><button class="btn-p" onclick="saveUniversal('savings','compound')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- INFLATION -->
+      <div id="sv-inflation" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#1A0A0A 0%,#250D0D 100%);border-color:rgba(255,90,90,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">FUTURE VALUE NEEDED</div>
+          <div class="hv" id="inf-future" style="color:var(--red)">₹0</div>
+          <div class="hsub" id="inf-sub">—</div>
+          <div class="hgrid g3">
+            <div class="hcell"><div class="hcl">TODAY'S VALUE</div><div class="hcv" style="color:var(--txt)" id="inf-today">₹0</div></div>
+            <div class="hcell"><div class="hcl">PURCHASING POWER LOSS</div><div class="hcv" style="color:var(--red)" id="inf-loss">0%</div></div>
+            <div class="hcell"><div class="hcl">REAL RETURN NEEDED</div><div class="hcv" style="color:var(--gold)" id="inf-real">0%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Inflation Calculator</div>
+          <div id="sl-inf-amount"></div>
+          <div id="sl-inf-inflation"></div>
+          <div id="sl-inf-yrs"></div>
+          <div id="sl-inf-return"></div>
+          <div id="inf-result"></div>
+          <div style="margin-top:14px"><input class="save-input" id="inf-savename" placeholder="Scenario name e.g. Retirement Inflation Plan"><button class="btn-p" onclick="saveUniversal('savings','inflation')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- INCOME TAX -->
+      <div id="sv-tax" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🧾</span>Income Tax Calculator</div>
+          <p style="font-size:12px;color:var(--txt3);margin-bottom:14px;font-family:'DM Mono',monospace">India FY 2024-25 · Old vs New Regime comparison.</p>
+          <div id="sl-tax-income"></div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Age Group</div>
+          <div class="pill-row" style="margin-bottom:14px">
+            <button class="pill on" id="age-below60" onclick="setAgeGroup('below60')">Below 60</button>
+            <button class="pill" id="age-60to80" onclick="setAgeGroup('60to80')">60–80</button>
+            <button class="pill" id="age-above80" onclick="setAgeGroup('above80')">Above 80</button>
+          </div>
+          <div style="font-size:12px;color:var(--txt2);font-weight:600;margin-bottom:8px">Old Regime Deductions</div>
+          <div class="g2" style="margin-bottom:14px">
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">80C (max 1.5L)</div><input class="ninput" id="tax-80c" type="number" value="150000" oninput="refreshTax()"></div>
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">80D Health Ins.</div><input class="ninput" id="tax-80d" type="number" value="25000" oninput="refreshTax()"></div>
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">HRA Exemption</div><input class="ninput" id="tax-hra" type="number" value="0" oninput="refreshTax()"></div>
+            <div><div style="font-size:10px;color:var(--txt3);margin-bottom:5px;font-family:'DM Mono',monospace">Home Loan Interest (24b)</div><input class="ninput" id="tax-24b" type="number" value="0" oninput="refreshTax()"></div>
+          </div>
+        </div>
+        <div id="tax-result"></div>
+        <div style="margin-top:4px"><input class="save-input" id="tax-savename" placeholder="Scenario name e.g. FY25 Tax Comparison"><button class="btn-p" onclick="saveUniversal('savings','tax')">💾 Save Scenario</button></div>
+      </div>
+    </div>
+
+    <!-- ══ GOALS ══ -->
+    <div class="screen" id="screen-goals">
+      <div class="sub-nav">
+        <button class="snb active" onclick="setGoalsTab('retirement',this)">Retirement</button>
+        <button class="snb" onclick="setGoalsTab('fire',this)">FIRE</button>
+        <button class="snb" onclick="setGoalsTab('networth',this)">Net Worth</button>
+      </div>
+
+      <!-- RETIREMENT -->
+      <div id="gl-retirement">
+        <div class="hero" style="background:linear-gradient(140deg,#0A1A12 0%,#0D2018 100%);border-color:rgba(62,207,142,0.2)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">RETIREMENT CORPUS NEEDED</div>
+          <div class="hv" id="ret-corpus" style="color:var(--green)">₹0</div>
+          <div class="hsub" id="ret-sub">—</div>
+          <div class="hgrid g4">
+            <div class="hcell"><div class="hcl">MONTHLY SIP</div><div class="hcv" style="color:var(--gold)" id="ret-sip">₹0</div></div>
+            <div class="hcell"><div class="hcl">YEARS TO RETIRE</div><div class="hcv" style="color:var(--blue)" id="ret-yrs">0</div></div>
+            <div class="hcell"><div class="hcl">CORPUS AT 4% RULE</div><div class="hcv" style="color:var(--green)" id="ret-4pct">₹0</div></div>
+            <div class="hcell"><div class="hcl">REAL RATE</div><div class="hcv" style="color:var(--txt2)" id="ret-real">0%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">⚙️</span>Retirement Planning</div>
+          <div id="sl-ret-age"></div>
+          <div id="sl-ret-retage"></div>
+          <div id="sl-ret-expense"></div>
+          <div id="sl-ret-inflation"></div>
+          <div id="sl-ret-return"></div>
+          <div id="sl-ret-postreturn"></div>
+          <div id="ret-insight"></div>
+          <div style="margin-top:14px"><input class="save-input" id="ret-savename" placeholder="Scenario name e.g. Retire at 55 Plan"><button class="btn-p" onclick="saveUniversal('goals','retirement')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- FIRE -->
+      <div id="gl-fire" style="display:none">
+        <div class="hero" style="background:linear-gradient(140deg,#150A00 0%,#241500 100%);border-color:rgba(201,168,76,0.25)">
+          <div class="hero-bg-pattern"></div>
+          <div class="hl">YOUR FIRE NUMBER</div>
+          <div class="hv" id="fire-number" style="color:var(--gold)">₹0</div>
+          <div class="hsub" id="fire-sub">—</div>
+          <div class="hgrid g4">
+            <div class="hcell"><div class="hcl">YEARS TO FIRE</div><div class="hcv" style="color:var(--gold)" id="fire-yrs">—</div></div>
+            <div class="hcell"><div class="hcl">FIRE AGE</div><div class="hcv" style="color:var(--green)" id="fire-age">—</div></div>
+            <div class="hcell"><div class="hcl">SAVINGS RATE</div><div class="hcv" style="color:var(--blue)" id="fire-savrate">—</div></div>
+            <div class="hcell"><div class="hcl">MONTHLY INVEST</div><div class="hcv" style="color:var(--txt)" id="fire-invest">₹0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">🔥</span>FIRE Calculator</div>
+          <div id="sl-fire-age"></div>
+          <div id="sl-fire-income"></div>
+          <div id="sl-fire-expense"></div>
+          <div id="sl-fire-savings"></div>
+          <div id="sl-fire-return"></div>
+          <div id="sl-fire-wr"></div>
+          <div id="fire-insight"></div>
+          <div style="margin-top:14px"><input class="save-input" id="fire-savename" placeholder="Scenario name e.g. Lean FIRE at 45"><button class="btn-p" onclick="saveUniversal('goals','fire')">💾 Save Scenario</button></div>
+        </div>
+      </div>
+
+      <!-- NET WORTH -->
+      <div id="gl-networth" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">💼</span>Assets</div>
+          <div id="nw-assets-list"></div>
+          <button onclick="addNWItem('asset')" style="width:100%;padding:9px;background:var(--greenL);border:1px dashed var(--green);border-radius:10px;color:var(--green);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">+ Add Asset</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ct-ico">📉</span>Liabilities</div>
+          <div id="nw-liab-list"></div>
+          <button onclick="addNWItem('liability')" style="width:100%;padding:9px;background:var(--redL);border:1px dashed var(--red);border-radius:10px;color:var(--red);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">+ Add Liability</button>
+        </div>
+        <div id="nw-summary"></div>
+      </div>
+    </div>
+
+    <!-- ══ SAVED ══ -->
+    <div class="screen" id="screen-saved">
+      <div id="saved-screen-content"></div>
+    </div>
+
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// CURRENCIES — 50 most traded
+// ═══════════════════════════════════════════════════════════════════
+const CURRENCIES=[
+  {code:'INR',sym:'₹',name:'Indian Rupee'},
+  {code:'USD',sym:'$',name:'US Dollar'},
+  {code:'EUR',sym:'€',name:'Euro'},
+  {code:'GBP',sym:'£',name:'British Pound'},
+  {code:'JPY',sym:'¥',name:'Japanese Yen'},
+  {code:'AUD',sym:'A$',name:'Australian Dollar'},
+  {code:'CAD',sym:'C$',name:'Canadian Dollar'},
+  {code:'CHF',sym:'Fr',name:'Swiss Franc'},
+  {code:'CNY',sym:'¥',name:'Chinese Yuan'},
+  {code:'HKD',sym:'HK$',name:'Hong Kong Dollar'},
+  {code:'SGD',sym:'S$',name:'Singapore Dollar'},
+  {code:'SEK',sym:'kr',name:'Swedish Krona'},
+  {code:'NOK',sym:'kr',name:'Norwegian Krone'},
+  {code:'DKK',sym:'kr',name:'Danish Krone'},
+  {code:'NZD',sym:'NZ$',name:'New Zealand Dollar'},
+  {code:'MXN',sym:'$',name:'Mexican Peso'},
+  {code:'BRL',sym:'R$',name:'Brazilian Real'},
+  {code:'ZAR',sym:'R',name:'South African Rand'},
+  {code:'AED',sym:'د.إ',name:'UAE Dirham'},
+  {code:'SAR',sym:'﷼',name:'Saudi Riyal'},
+  {code:'KWD',sym:'KD',name:'Kuwaiti Dinar'},
+  {code:'QAR',sym:'﷼',name:'Qatari Riyal'},
+  {code:'BHD',sym:'.د.ب',name:'Bahraini Dinar'},
+  {code:'OMR',sym:'﷼',name:'Omani Rial'},
+  {code:'MYR',sym:'RM',name:'Malaysian Ringgit'},
+  {code:'THB',sym:'฿',name:'Thai Baht'},
+  {code:'IDR',sym:'Rp',name:'Indonesian Rupiah'},
+  {code:'PHP',sym:'₱',name:'Philippine Peso'},
+  {code:'VND',sym:'₫',name:'Vietnamese Dong'},
+  {code:'KRW',sym:'₩',name:'South Korean Won'},
+  {code:'TWD',sym:'NT$',name:'Taiwan Dollar'},
+  {code:'PKR',sym:'₨',name:'Pakistani Rupee'},
+  {code:'BDT',sym:'৳',name:'Bangladeshi Taka'},
+  {code:'LKR',sym:'Rs',name:'Sri Lankan Rupee'},
+  {code:'NPR',sym:'₨',name:'Nepalese Rupee'},
+  {code:'TRY',sym:'₺',name:'Turkish Lira'},
+  {code:'RUB',sym:'₽',name:'Russian Ruble'},
+  {code:'PLN',sym:'zł',name:'Polish Zloty'},
+  {code:'CZK',sym:'Kč',name:'Czech Koruna'},
+  {code:'HUF',sym:'Ft',name:'Hungarian Forint'},
+  {code:'RON',sym:'lei',name:'Romanian Leu'},
+  {code:'HRK',sym:'kn',name:'Croatian Kuna'},
+  {code:'ILS',sym:'₪',name:'Israeli Shekel'},
+  {code:'EGP',sym:'£',name:'Egyptian Pound'},
+  {code:'NGN',sym:'₦',name:'Nigerian Naira'},
+  {code:'KES',sym:'Ksh',name:'Kenyan Shilling'},
+  {code:'GHS',sym:'₵',name:'Ghanaian Cedi'},
+  {code:'CLP',sym:'$',name:'Chilean Peso'},
+  {code:'COP',sym:'$',name:'Colombian Peso'},
+  {code:'ARS',sym:'$',name:'Argentine Peso'},
+  {code:'PEN',sym:'S/',name:'Peruvian Sol'},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// PREFS & AUDIO
+// ═══════════════════════════════════════════════════════════════════
+const PREF={sound:true,haptic:true,anim:true};
+let audioCtx=null;
+function getAudio(){if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}return audioCtx;}
+function playTone(freq,type,dur,vol=0.06){
+  if(!PREF.sound)return;
+  try{const ctx=getAudio();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);o.start();o.stop(ctx.currentTime+dur);}catch(e){}
+}
+const SFX={
+  tap:()=>playTone(800,'sine',0.07,0.04),
+  slider:()=>playTone(600,'sine',0.04,0.025),
+  save:()=>{playTone(523,'sine',0.1,0.06);setTimeout(()=>playTone(659,'sine',0.1,0.06),100);setTimeout(()=>playTone(784,'sine',0.15,0.08),200)},
+  success:()=>{[523,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.12,0.07),i*110))},
+  warn:()=>playTone(300,'sawtooth',0.18,0.05),
+  tab:()=>playTone(700,'sine',0.05,0.03),
+  milestone:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.14,0.08),i*75))},
+};
+function haptic(t){
+  if(!PREF.haptic||!navigator.vibrate)return;
+  if(t==='light')navigator.vibrate(8);
+  else if(t==='medium')navigator.vibrate(18);
+  else if(t==='success')navigator.vibrate([10,40,25]);
+  else if(t==='warning')navigator.vibrate([25,15,25,15,25]);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg,dur=2200){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════════
+function openSettings(){haptic('light');SFX.tap();document.getElementById('settings-sheet').classList.add('open');}
+function closeSettings(){document.getElementById('settings-sheet').classList.remove('open');}
+
+// ═══════════════════════════════════════════════════════════════════
+// CURRENCY
+// ═══════════════════════════════════════════════════════════════════
+function buildCurrList(filter=''){
+  const list=document.getElementById('curr-list');if(!list)return;
+  const f=filter.toLowerCase();
+  const items=CURRENCIES.filter(c=>!f||c.code.toLowerCase().includes(f)||c.name.toLowerCase().includes(f));
+  list.innerHTML=items.map(c=>`<button class="curr-opt${c.code===S.cur?' sel':''}" onclick="setCur('${c.code}','${c.sym}')">
+    <span class="cs">${c.sym}</span><span class="cc">${c.code}</span><span style="color:var(--txt3);font-size:11px">${c.name}</span>
+  </button>`).join('');
+}
+function filterCurr(v){buildCurrList(v);}
+function toggleCurr(){
+  SFX.tap();
+  const dd=document.getElementById('curr-dd');
+  dd.classList.toggle('open');
+  if(dd.classList.contains('open')){buildCurrList();setTimeout(()=>document.getElementById('curr-search-inp')?.focus(),100);}
+}
+function setCur(code,sym){
+  haptic('medium');SFX.tap();
+  S.cur=code;S.sym=sym;
+  document.getElementById('curr-lbl').textContent=`${sym} ${code}`;
+  document.getElementById('curr-dd').classList.remove('open');
+  document.getElementById('curr-search-inp').value='';
+  // rebuild all sliders with new symbol
+  buildEMISliders();buildPrepaySliders();
+  refreshEMI();refreshPrepay();refreshSchedule();
+  if(S.loansTab==='compare'){buildCmpSliders();refreshCmp();}
+  if(S.loansTab==='eligibility'){buildRevSliders();refreshRev();refreshRevDirect();}
+  toast(`Currency: ${code} ${sym}`);
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#curr-dd')&&!e.target.closest('.curr-btn'))
+    document.getElementById('curr-dd').classList.remove('open');
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+const S={
+  cur:'INR',sym:'₹',intType:'reducing',
+  amount:0,rate:0,tenYr:0,tenMo:0,
+  prepay:0,freq:'yearly',
+  stepUpMode:'none',stepUpFixed:0,stepUpPct:0,stepUpFreq:'yearly',
+  lumpsum:0,
+  cmpActive:0,
+  cmpLoans:[{amount:0,rate:0,years:0},{amount:0,rate:0,years:0},{amount:0,rate:0,years:0}],
+  amorPage:1,scenarios:[],
+  rateEvts:[],
+  income:0,xemi:0,rrate:0,ryrs:0,dtiLimit:40,temi:0,
+  prevEmi:0,prevScore:0,
+  loansTab:'emi',
+  debts:[],debtStrat:'avalanche',uScenarios:[],
+  _totalPrepaid:0,_prepayTotI:null,_prepayMonths:null,
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// MATH
+// ═══════════════════════════════════════════════════════════════════
+function rEMI(P,yr,mo){if(!P||!mo)return 0;if(yr===0)return P/mo;const r=yr/12/100;return(P*r*Math.pow(1+r,mo))/(Math.pow(1+r,mo)-1);}
+function fEMI(P,yr,mo){if(!P||!mo)return 0;return(P+(P*(yr/100)*(mo/12)))/mo;}
+function calcEMI(P,yr,mo,type){return(type||S.intType)==='flat'?fEMI(P,yr,mo):rEMI(P,yr,mo);}
+function maxLoan(emi,rate,years){const r=rate/12/100,n=years*12;if(r===0)return emi*n;return(emi*(Math.pow(1+r,n)-1))/(r*Math.pow(1+r,n));}
+
+function buildAmort(P,yr,mo,evts){
+  const rows=[],ev=evts||[];let bal=P,r=yr===0?0:yr/12/100,emi=rEMI(P,yr,mo);
+  for(let i=1;i<=mo&&bal>0.5;i++){
+    const e=ev.find(x=>x.month===i);if(e&&e.rate>0){r=e.rate/12/100;emi=rEMI(bal,e.rate,mo-i+1);}
+    const interest=bal*r,principal=Math.min(emi-interest,bal);bal=Math.max(0,bal-principal);
+    rows.push({month:i,emi,principal,interest,balance:bal,prepayment:0});
+  }
+  return rows;
+}
+
+function buildAmortWithPrepay(P,yr,mo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct){
+  const r=yr===0?0:yr/12/100,e=rEMI(P,yr,mo);
+  const rows=[];let bal=P,curPrepay=prepay;
+  const suf=S.stepUpFreq||'yearly';
+  const fixedAmt=parseFloat(document.getElementById('su-fixed-val')?.value||0)||0;
+  const pctAmt=parseFloat(document.getElementById('su-pct-val')?.value||0)||0;
+  for(let i=1;i<=mo&&bal>0.5;i++){
+    const interest=bal*r,principal=Math.min(e-interest,bal);
+    bal=Math.max(0,bal-principal);
+    let pp=0;
+    if(bal>0.5){
+      if(stepUpMode==='fixed'){if(suf==='monthly'&&i>1)curPrepay=prepay+fixedAmt*(i-1);else if(suf==='yearly'&&i%12===0)curPrepay=prepay+fixedAmt*(Math.floor(i/12));}
+      if(stepUpMode==='pct'){if(suf==='monthly'&&i>1)curPrepay=prepay*Math.pow(1+pctAmt/100,i-1);else if(suf==='yearly'&&i%12===0)curPrepay=prepay*Math.pow(1+pctAmt/100,Math.floor(i/12));}
+      if(freq==='monthly'){pp=Math.min(curPrepay,bal);bal=Math.max(0,bal-pp);}
+      else if(freq==='yearly'&&i%12===0){pp=Math.min(curPrepay,bal);bal=Math.max(0,bal-pp);}
+      else if(freq==='onetime'&&i===1){pp=Math.min(prepay,bal);bal=Math.max(0,bal-pp);}
+    }
+    rows.push({month:i,emi:e,principal,interest,prepayment:pp,balance:bal});
+  }
+  return{rows};
+}
+
+function calcPrepay(P,yr,mo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct,stepUpFreq){
+  const r=yr===0?0:yr/12/100,e=rEMI(P,yr,mo);
+  let bal=P,totI=0,months=0,curPrepay=prepay,totalPrepaid=0;
+  const suf=stepUpFreq||'yearly';
+  for(let i=1;i<=mo&&bal>0.5;i++){
+    const interest=bal*r,principal=Math.min(e-interest,bal);bal=Math.max(0,bal-principal);totI+=interest;months=i;
+    if(bal<=0.5)break;
+    if(stepUpMode==='fixed'){if(suf==='monthly'&&i>1)curPrepay=prepay+stepUpFixed*(i-1);else if(suf==='yearly'&&i%12===0)curPrepay=prepay+stepUpFixed*(Math.floor(i/12));}
+    if(stepUpMode==='pct'){if(suf==='monthly'&&i>1)curPrepay=prepay*Math.pow(1+stepUpPct/100,i-1);else if(suf==='yearly'&&i%12===0)curPrepay=prepay*Math.pow(1+stepUpPct/100,Math.floor(i/12));}
+    const pp=Math.min(curPrepay,bal);
+    if(freq==='monthly'){bal=Math.max(0,bal-pp);totalPrepaid+=pp;}
+    else if(freq==='yearly'&&i%12===0){bal=Math.max(0,bal-pp);totalPrepaid+=pp;}
+    else if(freq==='onetime'&&i===1){bal=Math.max(0,bal-prepay);totalPrepaid+=prepay;}
+  }
+  return{totI,months,totalPrepaid};
+}
+
+function loanScore(rate,intToPrin,tenYr){
+  let s=100;
+  if(rate>12)s-=30;else if(rate>10)s-=20;else if(rate>8)s-=10;else if(rate>6)s-=5;
+  if(intToPrin>2)s-=30;else if(intToPrin>1.5)s-=20;else if(intToPrin>1)s-=10;else if(intToPrin>0.5)s-=5;
+  if(tenYr>25)s-=20;else if(tenYr>20)s-=12;else if(tenYr>15)s-=6;
+  return Math.max(0,Math.min(100,s));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// FORMAT
+// ═══════════════════════════════════════════════════════════════════
+function ifmt(n,d=0){n=Math.max(0,n||0);return new Intl.NumberFormat('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d}).format(d?n:Math.round(n));}
+function short(n){n=Math.max(0,n||0);const s=S.sym;if(n>=10000000)return`${s}${(n/10000000).toFixed(2)}Cr`;if(n>=100000)return`${s}${(n/100000).toFixed(2)}L`;if(n>=1000)return`${s}${(n/1000).toFixed(0)}k`;return`${s}${ifmt(n)}`;}
+function money(n){return`${S.sym}${ifmt(n)}`;}
+const afmt=v=>{const s=S.sym;if(v>=10000000)return`${s}${(v/10000000).toFixed(2)}Cr`;if(v>=100000)return`${s}${(v/100000).toFixed(2)}L`;if(v>=1000)return`${s}${(v/1000).toFixed(0)}k`;return`${s}${ifmt(v)}`;};
+const rfmt=v=>`${parseFloat(v).toFixed(2)}%`;
+const yfmt=v=>`${v}yr`;
+const mfmt=v=>`${v}mo`;
+
+// ═══════════════════════════════════════════════════════════════════
+// SLIDER ENGINE
+// ═══════════════════════════════════════════════════════════════════
+window._sl={};
+function pct(v,mn,mx){return Math.min(100,Math.max(0,((v-mn)/(mx-mn))*100));}
+function mkSl(id,label,val,mn,mx,step,cb,fmt){
+  const el=document.getElementById(id);if(!el)return;
+  const p=pct(val,mn,mx);
+  el.innerHTML=`<div class="sl-wrap">
+  <div class="sl-top">
+    <span class="sl-lbl">${label}</span>
+    <button class="sl-vbtn" id="vb-${id}" onclick="openEdit('${id}')">${fmt(val)}</button>
+    <input class="sl-vinput" id="vi-${id}" style="display:none" inputmode="decimal"
+      onblur="closeEdit('${id}')" onkeydown="if(event.key==='Enter')closeEdit('${id}')">
+  </div>
+  <div class="sl-track" id="st-${id}"
+    onmousedown="slAct('${id}',true)" ontouchstart="slAct('${id}',true)"
+    onmouseup="slAct('${id}',false)" ontouchend="slAct('${id}',false)">
+    <div class="sl-rail">
+      <div class="sl-fill" id="sf-${id}" style="width:${p}%"></div>
+    </div>
+    <div class="sl-thumb" id="sth-${id}" style="left:${p}%"></div>
+    <input type="range" id="sr-${id}" min="${mn}" max="${mx}" step="${step}" value="${val}"
+      oninput="slMove('${id}',${mn},${mx})">
+  </div>
+  <div class="sl-ticks"><span>${fmt(mn)}</span><span>${fmt(mx)}</span></div>
+  </div>`;
+  window._sl[id]={cb,fmt,mn,mx,step};
+}
+let slThrottle={};
+function slMove(id,mn,mx){
+  const v=parseFloat(document.getElementById(`sr-${id}`).value);
+  const p=pct(v,mn,mx);
+  document.getElementById(`sf-${id}`).style.width=p+'%';
+  document.getElementById(`sth-${id}`).style.left=p+'%';
+  document.getElementById(`vb-${id}`).textContent=window._sl[id].fmt(v);
+  if(!slThrottle[id]){SFX.slider();slThrottle[id]=setTimeout(()=>delete slThrottle[id],80);}
+  window._sl[id].cb(v);
+}
+function slAct(id,on){const t=document.getElementById(`st-${id}`);if(t)t.classList.toggle('drag',on);if(on)haptic('light');}
+function openEdit(id){
+  document.getElementById(`vb-${id}`).style.display='none';
+  const i=document.getElementById(`vi-${id}`);i.style.display='block';i.value=document.getElementById(`sr-${id}`).value;i.focus();i.select();SFX.tap();haptic('light');
+}
+function closeEdit(id){
+  const sl=window._sl[id];if(!sl)return;
+  const r=document.getElementById(`sr-${id}`),b=document.getElementById(`vb-${id}`),i=document.getElementById(`vi-${id}`);
+  let v=parseFloat(i.value.replace(/[^0-9.]/g,''));if(isNaN(v))v=parseFloat(r.value);
+  v=Math.min(sl.mx,Math.max(sl.mn,v));r.value=v;slMove(id,sl.mn,sl.mx);
+  b.style.display='block';i.style.display='none';
+}
+function setSlVal(id,v){
+  const sl=window._sl[id];if(!sl)return;
+  const p=pct(v,sl.mn,sl.mx);
+  const r=document.getElementById(`sr-${id}`);if(r)r.value=v;
+  const f=document.getElementById(`sf-${id}`);if(f)f.style.width=p+'%';
+  const th=document.getElementById(`sth-${id}`);if(th)th.style.left=p+'%';
+  const b=document.getElementById(`vb-${id}`);if(b)b.textContent=sl.fmt(v);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD SLIDERS
+// ═══════════════════════════════════════════════════════════════════
+function buildEMISliders(){
+  mkSl('sl-amount','Loan Amount',S.amount,10000,100000000,10000,v=>{S.amount=v;refreshEMI();refreshPrepay();refreshSchedule();},afmt);
+  mkSl('sl-rate','Interest Rate (% p.a.)',S.rate,0,30,0.01,v=>{S.rate=+parseFloat(v).toFixed(2);refreshEMI();refreshPrepay();refreshSchedule();},rfmt);
+  mkSl('sl-years','Years',S.tenYr,0,40,1,v=>{S.tenYr=v;S.amorPage=1;refreshEMI();refreshPrepay();refreshSchedule();},yfmt);
+  mkSl('sl-months','Months',S.tenMo,0,11,1,v=>{S.tenMo=v;S.amorPage=1;refreshEMI();refreshPrepay();refreshSchedule();},mfmt);
+}
+function buildPrepaySliders(){
+  mkSl('sl-prepay','Prepayment Amount',S.prepay,0,1000000,1000,v=>{S.prepay=v;refreshPrepay();},afmt);
+  mkSl('sl-lumpsum','Lump Sum Amount',S.lumpsum,0,Math.max(1000000,S.amount),1000,v=>{S.lumpsum=v;updateFore();},afmt);
+}
+function buildCmpSliders(){
+  const l=S.cmpLoans[S.cmpActive];
+  mkSl('cmp-sl-amt','Loan Amount',l.amount,100000,100000000,50000,v=>{S.cmpLoans[S.cmpActive].amount=v;refreshCmp();},afmt);
+  mkSl('cmp-sl-rate','Interest Rate',l.rate,1,30,0.01,v=>{S.cmpLoans[S.cmpActive].rate=+parseFloat(v).toFixed(2);refreshCmp();},rfmt);
+  mkSl('cmp-sl-yrs','Tenure (Years)',l.years,1,40,1,v=>{S.cmpLoans[S.cmpActive].years=v;refreshCmp();},yfmt);
+}
+function buildRevSliders(){
+  mkSl('sl-income','Monthly Income',S.income,5000,2000000,1000,v=>{S.income=v;refreshRev();},afmt);
+  mkSl('sl-xemi','Existing EMIs',S.xemi,0,500000,500,v=>{S.xemi=v;refreshRev();},afmt);
+  mkSl('sl-rrate','Interest Rate',S.rrate,1,30,0.01,v=>{S.rrate=+parseFloat(v).toFixed(2);refreshRev();refreshRevDirect();},rfmt);
+  mkSl('sl-ryrs','Loan Tenure (Years)',S.ryrs,1,40,1,v=>{S.ryrs=v;refreshRev();refreshRevDirect();},yfmt);
+  mkSl('sl-temi','Target Monthly EMI',S.temi,1000,500000,500,v=>{S.temi=v;refreshRevDirect();},afmt);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ANIMATED NUMBER
+// ═══════════════════════════════════════════════════════════════════
+function animNum(id,newVal){
+  const el=document.getElementById(id);if(!el)return;
+  if(!PREF.anim){el.textContent=newVal;return;}
+  el.classList.remove('pop');el.textContent=newVal;void el.offsetWidth;el.classList.add('pop');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REFRESH EMI
+// ═══════════════════════════════════════════════════════════════════
+function refreshEMI(){
+  const{amount,rate,tenYr,tenMo,intType,rateEvts}=S;
+  const mo=tenYr*12+tenMo;
+  let e,totalPay,totalInt;
+  if(intType==='floating'){
+    const rows=buildAmort(amount,rate,mo,rateEvts);
+    totalInt=rows.reduce((s,r)=>s+r.interest,0);totalPay=amount+totalInt;e=rows.length?rows[0].emi:0;
+  } else {e=calcEMI(amount,rate,mo,intType);totalPay=e*mo;totalInt=Math.max(0,totalPay-amount);}
+  const emiChanged=Math.abs(e-S.prevEmi)>100;
+  if(emiChanged&&S.prevEmi>0){if(e<S.prevEmi)SFX.success();else SFX.tab();}
+  S.prevEmi=e;
+  animNum('e-emi',money(e));
+  document.getElementById('e-sub').textContent=`${mo} months · ${tenYr}y ${tenMo}m · ${{reducing:'Reducing Balance',flat:'Flat Rate',floating:'Floating Rate'}[intType]}`;
+  document.getElementById('e-prin').textContent=short(amount);
+  document.getElementById('e-int').textContent=short(totalInt);
+  document.getElementById('e-tot').textContent=short(totalPay);
+  document.getElementById('flat-note').style.display=intType==='flat'?'flex':'none';
+  if(intType==='flat')document.getElementById('eff-rate').textContent=`${(rate*1.85).toFixed(2)}%`;
+  document.getElementById('float-card').style.display=intType==='floating'?'block':'none';
+  drawPie(amount,totalInt);
+  updateScore(rate,totalInt/Math.max(1,amount),tenYr);
+  updateTrueCost();
+  refreshInsights(rate,totalInt,amount,intType);
+  const pEl=document.getElementById('pp-base');
+  if(pEl)pEl.textContent=`Base: ${short(amount)} @ ${rate}% · EMI ${money(rEMI(amount,rate,mo))}`;
+}
+
+function drawPie(P,I){
+  const c=document.getElementById('pie');if(!c)return;
+  const ctx=c.getContext('2d'),W=180,H=180,cx=90,cy=90,R=82,inner=50;
+  ctx.clearRect(0,0,W,H);
+  const total=P+I;if(total<=0)return;
+  const pA=(P/total)*Math.PI*2;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+pA);ctx.closePath();ctx.fillStyle='#4A9EFF';ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,-Math.PI/2+pA,Math.PI*1.5);ctx.closePath();ctx.fillStyle='#C9A84C';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,inner,0,Math.PI*2);ctx.fillStyle='#111419';ctx.fill();
+  ctx.fillStyle='#F0F2F5';ctx.font='bold 12px Playfair Display,serif';ctx.textAlign='center';ctx.fillText(short(P),cx,cy-4);
+  ctx.fillStyle='#C9A84C';ctx.font='10px DM Mono,monospace';ctx.fillText('+'+short(I),cx,cy+13);
+  const pp=Math.round(P/total*100);
+  document.getElementById('pie-p').textContent=`Principal ${pp}%`;
+  document.getElementById('pie-i').textContent=`Interest ${100-pp}%`;
+}
+
+function updateScore(rate,intRatio,tenYr){
+  const score=loanScore(rate,intRatio,tenYr);
+  const ring=document.getElementById('ring-fg');
+  const circ=2*Math.PI*42;
+  if(ring)ring.style.strokeDashoffset=circ-(score/100)*circ;
+  let lbl,desc,col;
+  if(score>=80){lbl='Excellent';desc='Very efficient loan. Low rate, manageable tenure.';col='var(--green)';}
+  else if(score>=60){lbl='Good';desc='Decent terms. Minor improvements could save you significantly.';col='var(--blue)';}
+  else if(score>=40){lbl='Average';desc='Consider negotiating a lower rate or shorter tenure.';col='var(--gold)';}
+  else{lbl='Needs Work';desc='High interest burden. Refinancing or prepayment strongly recommended.';col='var(--red)';}
+  const n=document.getElementById('score-num');const l=document.getElementById('score-lbl');const d=document.getElementById('score-desc');
+  if(n){n.textContent=score;n.style.color=col;}if(l){l.textContent=lbl;l.style.color=col;}if(d)d.textContent=desc;
+  if(score-S.prevScore>=10&&S.prevScore>0){SFX.milestone();haptic('success');}
+  S.prevScore=score;
+}
+
+function updateTrueCost(){
+  const pf=parseFloat(document.getElementById('proc-fee')?.value||0);
+  const gst=parseFloat(document.getElementById('gst-pct')?.value||0);
+  const ins=parseFloat(document.getElementById('insurance')?.value||0);
+  const oth=parseFloat(document.getElementById('other-charges')?.value||0);
+  const{amount,rate,tenYr,tenMo}=S;const mo=tenYr*12+tenMo;
+  const e=calcEMI(amount,rate,mo),base=e*mo;
+  const feeGST=pf*(1+gst/100),totalIns=ins*(tenYr||1);
+  const trueTotal=base+feeGST+totalIns+oth;
+  const effRate=((trueTotal-amount)/Math.max(1,amount)/Math.max(0.1,mo/12)*100);
+  const el=document.getElementById('true-cost-result');if(!el)return;
+  el.innerHTML=`<div class="g2" style="margin-bottom:0">
+    <div class="scell"><div class="scell-l">STATED RATE</div><div class="scell-v" style="color:var(--blue)">${rate.toFixed(2)}%</div></div>
+    <div class="scell"><div class="scell-l">EFFECTIVE RATE</div><div class="scell-v" style="color:var(--red)">${effRate.toFixed(2)}%</div></div>
+    <div class="scell"><div class="scell-l">TOTAL FEES</div><div class="scell-v" style="color:var(--gold)">${money(feeGST+totalIns+oth)}</div></div>
+    <div class="scell"><div class="scell-l">TRUE TOTAL</div><div class="scell-v">${short(trueTotal)}</div></div>
+  </div>`;
+}
+
+function refreshInsights(rate,totalInt,amount,intType){
+  const items=[];
+  if(rate>10)items.push({c:'warn',i:'⚠️',t:`Rate above 10% is high. A 1% reduction saves ~${short(amount*0.01*(S.tenYr||1)*0.5)} over tenure.`});
+  if(totalInt>amount)items.push({c:'warn',i:'🔥',t:`Interest (${short(totalInt)}) exceeds principal — you're paying ${Math.round(totalInt/amount*100)}% extra.`});
+  if(intType==='flat')items.push({c:'info',i:'📋',t:`Flat rate feels cheaper. Effective reducing-balance rate ≈ ${(rate*1.85).toFixed(2)}%.`});
+  const bump=rEMI(S.amount,S.rate,Math.round((S.tenYr*12+S.tenMo)*0.9))-rEMI(S.amount,S.rate,S.tenYr*12+S.tenMo);
+  if(bump>0)items.push({c:'tip',i:'💡',t:`Pay ${money(bump)} extra/month → cut tenure ~10%. Save: ${short(bump*Math.round((S.tenYr*12+S.tenMo)*0.1))}.`});
+  if(S.cur==='INR')items.push({c:'purple',i:'🇮🇳',t:`Tax benefits: ₹2L/yr interest (Sec 24b) + ₹1.5L/yr principal (Sec 80C) for home loans.`});
+  document.getElementById('insights-wrap').innerHTML=items.map(i=>`<div class="ins ${i.c}"><span class="ins-ico">${i.i}</span><span>${i.t}</span></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REFRESH PREPAY
+// ═══════════════════════════════════════════════════════════════════
+let prevSaved=0;
+function refreshPrepay(){
+  const{amount,rate,tenYr,tenMo,prepay,freq,stepUpMode,stepUpFreq}=S;
+  const stepUpFixed=parseFloat(document.getElementById('su-fixed-val')?.value||0)||0;
+  const stepUpPct=parseFloat(document.getElementById('su-pct-val')?.value||0)||0;
+  S.stepUpFixed=stepUpFixed;S.stepUpPct=stepUpPct;
+  const mo=tenYr*12+tenMo;
+  const bE=rEMI(amount,rate,mo),bI=Math.max(0,bE*mo-amount);
+  const{totI,months,totalPrepaid}=calcPrepay(amount,rate,mo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct,S.stepUpFreq);
+  const saved=Math.max(0,bI-totI),moS=mo-months;
+  const tiers=[100000,500000,1000000,2500000,5000000];
+  tiers.forEach(t=>{if(saved>=t&&prevSaved<t){SFX.milestone();haptic('success');toast(`🎉 Saving ${short(t)}!`,2500);}});
+  prevSaved=saved;
+  animNum('pp-saved',short(saved));
+  document.getElementById('pp-mo-s').textContent=`${moS}mo`;
+  document.getElementById('pp-ten').textContent=`${Math.floor(months/12)}y${months%12}m`;
+  document.getElementById('pp-dur').textContent=`${months}mo`;
+  document.getElementById('pp-pct').textContent=bI>0?`${(saved/bI*100).toFixed(1)}%`:'0%';
+  document.getElementById('pp-b1v').textContent=short(bI);
+  document.getElementById('pp-b2v').textContent=short(totI);
+  const mx=Math.max(bI,totI,1);
+  document.getElementById('pp-b1').style.width=(bI/mx*100)+'%';
+  document.getElementById('pp-b2').style.width=(totI/mx*100)+'%';
+  S._totalPrepaid=totalPrepaid;S._prepayTotI=totI;S._prepayMonths=months;
+  updateFore();
+}
+
+function updateFore(){
+  const{amount,rate,tenYr,tenMo,lumpsum}=S;
+  const mo=tenYr*12+tenMo;
+  const pen=parseFloat(document.getElementById('fore-pen')?.value||2)/100;
+  const rows=buildAmort(amount,rate,mo,[]);
+  const bI=rows.reduce((s,r)=>s+r.interest,0);
+  const{totI:pI,months:pM}=calcPrepay(amount,rate,mo,lumpsum,'onetime');
+  const pSave=Math.max(0,bI-pI);
+  const curBal=rows.length>11?rows[11].balance:amount;
+  const fCost=curBal*pen,fSave=Math.max(0,bI-fCost);
+  const el=document.getElementById('fore-result');if(!el)return;
+  const foreBetter=fSave>pSave;
+  el.innerHTML=`<div class="g2" style="margin-bottom:10px">
+    <div class="scell" style="border-color:${!foreBetter?'var(--green)':'var(--bdr)'}">
+      <div class="scell-l">PART-PAY SAVES</div><div class="scell-v" style="color:var(--green)">${short(pSave)}</div>
+      <div class="scell-sub">New tenure: ${Math.floor(pM/12)}y${pM%12}m</div>
+    </div>
+    <div class="scell" style="border-color:${foreBetter?'var(--green)':'var(--bdr)'}">
+      <div class="scell-l">FORECLOSE SAVES</div><div class="scell-v" style="color:var(--green)">${short(fSave)}</div>
+      <div class="scell-sub">Penalty: ${money(fCost)}</div>
+    </div>
+  </div>
+  <div class="ins tip"><span class="ins-ico">🏆</span><span><b>${foreBetter?'Foreclose wins':'Part-Pay wins'}</b> — ${foreBetter?`Full closure saves ${short(fSave)} vs ${short(pSave)}.`:`Part-paying ${short(lumpsum)} saves more and keeps cash accessible.`}</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REFRESH COMPARE
+// ═══════════════════════════════════════════════════════════════════
+function refreshCmp(){
+  const l=S.cmpLoans[S.cmpActive];
+  const lm=l.years*12,e=rEMI(l.amount,l.rate,lm),int=Math.max(0,e*lm-l.amount);
+  const allE=S.cmpLoans.map(x=>rEMI(x.amount,x.rate,x.years*12));
+  const bestIdx=allE.reduce((bi,v,i)=>v<allE[bi]?i:bi,0);
+  const isBest=S.cmpActive===bestIdx;
+  const rb=document.getElementById('cmp-result');
+  if(rb){rb.style.background=isBest?'var(--greenL)':'var(--goldL)';rb.style.borderColor=isBest?'var(--green)':'var(--gold)';}
+  const ce=document.getElementById('cmp-emi');if(ce){ce.style.color=isBest?'var(--green)':'var(--gold)';ce.textContent=money(e);}
+  const cd=document.getElementById('cmp-det');if(cd)cd.textContent=`Interest: ${short(int)} · Total: ${short(e*lm)}`;
+  [0,1,2].forEach(i=>{const b=document.getElementById(`cb-${i}`);if(b)b.style.display=i===bestIdx?'block':'none';});
+  const mx=Math.max(...allE,1);
+  const cs=document.getElementById('cmp-summary');
+  if(cs)cs.innerHTML=S.cmpLoans.map((ln,i)=>{
+    const le=allE[i],li=Math.max(0,le*ln.years*12-ln.amount),bw=Math.round(le/mx*100),best=i===bestIdx;
+    return`<div onclick="setCmpTab(${i})" style="margin-bottom:12px;cursor:pointer">
+    <div class="row-between" style="margin-bottom:5px">
+      <div><span style="font-size:12px;font-weight:600;color:${i===S.cmpActive?'var(--gold)':'var(--txt2)'}">${['Loan A','Loan B','Loan C'][i]}</span>
+      <span style="font-size:10px;color:var(--txt3);margin-left:7px;font-family:'DM Mono',monospace">${ln.rate.toFixed(2)}% · ${ln.years}y</span></div>
+      <div style="display:flex;gap:5px;align-items:center">
+        ${best?`<span class="badge" style="background:var(--greenL);color:var(--green);border:1px solid var(--green)">✦ BEST</span>`:''}
+        <span style="font-size:14px;font-weight:700;color:${best?'var(--green)':'var(--txt)'};">${money(le)}</span>
+      </div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" style="background:${best?'var(--green)':'var(--gold)'};width:${bw}%"></div></div>
+    <div style="font-size:10px;color:var(--txt3);margin-top:3px;font-family:'DM Mono',monospace">Interest: ${short(li)} · Total: ${short(le*ln.years*12)}</div>
+  </div>`;}).join('');
+  updateBE();
+}
+
+function updateBE(){
+  const sc=parseFloat(document.getElementById('switch-cost')?.value||25000);
+  const allE=S.cmpLoans.map((l,i)=>({e:rEMI(l.amount,l.rate,l.years*12),i})).sort((a,b)=>a.e-b.e);
+  if(allE.length<2)return;
+  const saving=allE[1].e-allE[0].e;
+  const el=document.getElementById('be-result');if(!el)return;
+  if(saving<=0){el.innerHTML=`<div class="ins info"><span class="ins-ico">ℹ️</span><span>Already on best rate — no benefit to switching.</span></div>`;return;}
+  const beMo=Math.ceil(sc/saving);
+  el.innerHTML=`<div class="g2" style="margin-bottom:8px">
+    <div class="scell"><div class="scell-l">MONTHLY SAVING</div><div class="scell-v" style="color:var(--green)">${money(saving)}</div></div>
+    <div class="scell"><div class="scell-l">BREAK-EVEN</div><div class="scell-v">${beMo} months</div></div>
+  </div>
+  <div class="ins ${beMo<=24?'tip':'warn'}"><span class="ins-ico">${beMo<=24?'✅':'⚠️'}</span><span>${beMo<=24?`Switch now — recover cost in ${beMo} months. Then save ${money(saving)}/mo.`:`Break-even takes ${beMo} months (${(beMo/12).toFixed(1)}y). Only switch if you'll hold the loan that long.`}</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REFRESH SCHEDULE
+// ═══════════════════════════════════════════════════════════════════
+function refreshSchedule(){
+  const{amount,rate,tenYr,tenMo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct}=S;
+  const mo=tenYr*12+tenMo,e=rEMI(amount,rate,mo);
+  const tI=S._prepayTotI!=null?S._prepayTotI:Math.max(0,e*mo-amount);
+  const totalPrepaid=S._totalPrepaid||0;
+  const el=document.getElementById('amort-stats');
+  if(el)el.innerHTML=[
+    {l:'Monthly EMI',v:money(e),c:'var(--txt)'},
+    {l:'Total Months',v:`${mo}`,c:'var(--blue)'},
+    {l:'Total Principal',v:short(amount),c:'var(--blue)'},
+    {l:'Total Interest',v:short(tI),c:'var(--gold)'},
+    {l:'Total Prepaid',v:totalPrepaid>0?short(totalPrepaid):'—',c:'var(--green)'},
+    {l:'Eff. Tenure',v:S._prepayMonths?`${Math.floor(S._prepayMonths/12)}y${S._prepayMonths%12}m`:`${tenYr}y${tenMo}m`,c:'var(--txt2)'},
+  ].map(s=>`<div class="scell"><div class="scell-l">${s.l}</div><div class="scell-v" style="color:${s.c}">${s.v}</div></div>`).join('');
+  const{rows:aRows}=buildAmortWithPrepay(amount,rate,mo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct);
+  refreshMilestones(aRows,amount);
+  const PER=12,pages=Math.max(1,Math.ceil(aRows.length/PER));
+  const pg=Math.min(S.amorPage,pages);S.amorPage=pg;
+  const slice=aRows.slice((pg-1)*PER,pg*PER);
+  const tb=document.getElementById('amort-body');
+  if(tb)tb.innerHTML=slice.map(r=>`<tr>
+    <td>${r.month}</td>
+    <td style="color:var(--blue)">${money(r.principal)}</td>
+    <td style="color:var(--gold)">${money(r.interest)}</td>
+    <td style="color:var(--green)">${r.prepayment>0?money(r.prepayment):'—'}</td>
+    <td style="color:var(--green);font-weight:700">${money(r.balance)}</td>
+  </tr>`).join('');
+  document.getElementById('pag-inf').textContent=`${pg}/${pages}`;
+  document.getElementById('pag-p').className='pbtn '+(pg<=1?'off':'on');
+  document.getElementById('pag-n').className='pbtn '+(pg>=pages?'off':'on');
+}
+
+function refreshMilestones(rows,P){
+  if(!rows.length)return;
+  const last=rows[rows.length-1];const repaid=P-last.balance;
+  const p=Math.min(100,Math.round(repaid/P*100));
+  const bar=document.getElementById('ms-bar');if(bar)bar.style.width=p+'%';
+  const pEl=document.getElementById('ms-pct');if(pEl)pEl.textContent=p+'%';
+  const sEl=document.getElementById('ms-sub');if(sEl)sEl.textContent=`${short(repaid)} of ${short(P)} repaid`;
+  const ms=[];
+  [{t:10,i:'📌'},{t:25,i:'⭐'},{t:50,i:'🎯'},{t:75,i:'🏅'},{t:90,i:'🏆'}].forEach(({t,i})=>{
+    const row=rows.find(r=>((P-r.balance)/P*100)>=t);
+    if(row)ms.push({pct:t,month:row.month,yr:Math.ceil(row.month/12),i});
+  });
+  const ml=document.getElementById('ms-list');
+  if(ml)ml.innerHTML=ms.map(m=>`<div class="m-dot">
+    <div class="m-ico">${m.i}</div>
+    <div><div class="m-title">${m.pct}% Principal Repaid</div><div class="m-sub">Month ${m.month} · Year ${m.yr}</div></div>
+  </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REFRESH ELIGIBILITY
+// ═══════════════════════════════════════════════════════════════════
+function refreshRev(){
+  const{income,xemi,rrate,ryrs,dtiLimit}=S;
+  const avail=Math.max(0,(income*dtiLimit/100)-xemi),ml=maxLoan(avail,rrate,ryrs);
+  const dti=income>0?(xemi/income*100):0;
+  animNum('rev-max',short(ml));
+  document.getElementById('rev-emi').textContent=money(avail);
+  document.getElementById('rev-dti').textContent=dti.toFixed(1)+'%';
+  document.getElementById('rev-rate').textContent=rrate.toFixed(2)+'%';
+  document.getElementById('rev-ten').textContent=`${ryrs}y`;
+  let msg,cls;
+  if(dti>50){msg=`Existing EMIs already use ${dti.toFixed(1)}% of income. Approval will be difficult.`;cls='warn';}
+  else if(avail<2000){msg=`Very little headroom. Clear existing debt first.`;cls='warn';}
+  else{msg=`You can service up to ${money(avail)}/month as new EMI under the ${dtiLimit}% DTI rule.`;cls='tip';}
+  const di=document.getElementById('dti-ins'),dt=document.getElementById('dti-ins-txt');
+  if(di)di.className=`ins ${cls}`;if(dt)dt.textContent=msg;
+}
+function refreshRevDirect(){
+  const ml=maxLoan(S.temi,S.rrate,S.ryrs);
+  const el=document.getElementById('rev-direct');if(el)animNum('rev-direct',short(ml));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DEBT PAYOFF PLANNER
+// ═══════════════════════════════════════════════════════════════════
+function addDebt(){
+  haptic('light');SFX.tap();
+  const i=S.debts.length;
+  S.debts.push({name:`Debt ${i+1}`,balance:100000,rate:18,minPay:3000});
+  renderDebtList();
+}
+function renderDebtList(){
+  const el=document.getElementById('debt-list');if(!el)return;
+  if(!S.debts.length){el.innerHTML='';return;}
+  el.innerHTML=S.debts.map((d,i)=>`<div class="debt-item">
+    <div class="debt-item-header">
+      <input class="ninput" style="flex:1;margin-right:8px;font-size:12px" value="${d.name}" oninput="S.debts[${i}].name=this.value">
+      <button class="debt-del" onclick="S.debts.splice(${i},1);renderDebtList();refreshDebtPayoff()">✕</button>
+    </div>
+    <div class="debt-fields">
+      <div><label>Balance (${S.sym})</label><input class="ninput" type="number" value="${d.balance}" oninput="S.debts[${i}].balance=parseFloat(this.value)||0;refreshDebtPayoff()"></div>
+      <div><label>Rate (%)</label><input class="ninput" type="number" value="${d.rate}" oninput="S.debts[${i}].rate=parseFloat(this.value)||0;refreshDebtPayoff()"></div>
+      <div><label>Min Pay (${S.sym})</label><input class="ninput" type="number" value="${d.minPay}" oninput="S.debts[${i}].minPay=parseFloat(this.value)||0;refreshDebtPayoff()"></div>
+    </div>
+  </div>`).join('');
+}
+function setStrat(s){
+  haptic('light');SFX.tap();
+  S.debtStrat=s;
+  document.getElementById('strat-avalanche').classList.toggle('on',s==='avalanche');
+  document.getElementById('strat-snowball').classList.toggle('on',s==='snowball');
+  const desc=document.getElementById('strat-desc');
+  if(desc)desc.textContent=s==='avalanche'?'Avalanche: pay highest interest first. Mathematically optimal — saves the most money.':'Snowball: pay smallest balance first. Psychologically motivating — quick wins build momentum.';
+  refreshDebtPayoff();
+}
+function refreshDebtPayoff(){
+  const el=document.getElementById('debt-result');if(!el)return;
+  const debts=S.debts;
+  if(!debts.length){el.innerHTML='';return;}
+  const extra=parseFloat(document.getElementById('extra-pay')?.value||0)||0;
+  const totalMin=debts.reduce((s,d)=>s+d.minPay,0);
+  const totalBudget=totalMin+extra;
+  // clone debts
+  let ds=debts.map(d=>({...d,paid:0,months:0,totalInt:0}));
+  // sort by strategy
+  if(S.debtStrat==='avalanche')ds.sort((a,b)=>b.rate-a.rate);
+  else ds.sort((a,b)=>a.balance-b.balance);
+  let month=0,totalIntPaid=0;
+  const maxMo=600;
+  while(ds.some(d=>d.balance>0.5)&&month<maxMo){
+    month++;
+    let remaining=totalBudget;
+    // pay minimums first
+    ds.forEach(d=>{if(d.balance<=0.5)return;const int=d.balance*(d.rate/12/100);d.totalInt+=int;d.balance=d.balance+int-Math.min(d.minPay,d.balance+int);remaining-=d.minPay;});
+    // apply extra to focus debt
+    for(let i=0;i<ds.length;i++){
+      if(ds[i].balance>0.5){const pay=Math.min(remaining,ds[i].balance);ds[i].balance=Math.max(0,ds[i].balance-pay);remaining-=pay;break;}
+    }
+    ds.forEach(d=>{if(d.balance<=0.5&&!d.months)d.months=month;});
+    totalIntPaid=ds.reduce((s,d)=>s+d.totalInt,0);
+  }
+  const totalDebt=debts.reduce((s,d)=>s+d.balance,0);
+  el.innerHTML=`<div class="card">
+    <div class="card-title"><span class="ct-ico">📊</span>Payoff Summary</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="scell"><div class="scell-l">DEBT-FREE IN</div><div class="scell-v" style="color:var(--green)">${Math.floor(month/12)}y ${month%12}m</div></div>
+      <div class="scell"><div class="scell-l">TOTAL MONTHS</div><div class="scell-v" style="color:var(--blue)">${month}</div></div>
+      <div class="scell"><div class="scell-l">INTEREST PAID</div><div class="scell-v" style="color:var(--gold)">${short(totalIntPaid)}</div></div>
+      <div class="scell"><div class="scell-l">MONTHLY BUDGET</div><div class="scell-v">${money(totalBudget)}</div></div>
+    </div>
+    ${ds.map(d=>`<div class="row-between" style="margin-bottom:8px">
+      <span style="font-size:12px;color:var(--txt2)">${d.name}</span>
+      <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--green)">Free in ${d.months?`${Math.floor(d.months/12)}y${d.months%12}m`:'ongoing'}</span>
+    </div>
+    <div class="prog-wrap" style="margin-bottom:10px"><div class="prog-fill" style="width:${d.months?100:Math.min(100,Math.round((1-(d.balance/(debts.find(x=>x.name===d.name)?.balance||1)))*100))}%"></div></div>`).join('')}
+    <div class="ins ${S.debtStrat==='avalanche'?'tip':'info'}">
+      <span class="ins-ico">${S.debtStrat==='avalanche'?'🏔️':'⛄'}</span>
+      <span>${S.debtStrat==='avalanche'?`Avalanche saves the most — paying highest rate first minimises total interest.`:`Snowball keeps you motivated — each debt cleared is a psychological win.`}</span>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RATE EVENTS
+// ═══════════════════════════════════════════════════════════════════
+function renderRateEvts(){
+  const el=document.getElementById('rate-evts');if(!el)return;
+  if(!S.rateEvts.length){el.innerHTML=`<div style="font-size:11px;color:var(--txt3);text-align:center;padding:6px;font-family:'DM Mono',monospace">No events added.</div>`;return;}
+  el.innerHTML=S.rateEvts.map((ev,i)=>`<div class="rev-ev">
+    <span class="rl">Month</span>
+    <input type="number" value="${ev.month}" min="1" max="480" style="max-width:60px" onchange="S.rateEvts[${i}].month=parseInt(this.value)||1;refreshEMI()">
+    <span class="rl">Rate%</span>
+    <input type="number" value="${ev.rate}" min="0" max="30" step="0.01" onchange="S.rateEvts[${i}].rate=parseFloat(this.value)||0;refreshEMI()">
+    <button class="delbtn" onclick="S.rateEvts.splice(${i},1);renderRateEvts();refreshEMI()">✕</button>
+  </div>`).join('');
+}
+function addRateEvt(){haptic('light');SFX.tap();S.rateEvts.push({month:12,rate:Math.max(0,parseFloat((S.rate-0.5).toFixed(2)))});renderRateEvts();refreshEMI();}
+
+// ═══════════════════════════════════════════════════════════════════
+// SAVE / LOAD SCENARIOS
+// ═══════════════════════════════════════════════════════════════════
+function saveScenario(){
+  const nameEl=document.getElementById('scen-name'),name=nameEl.value.trim();
+  if(!name){nameEl.style.borderColor='var(--red)';toast('⚠️ Enter a scenario name.',2000);haptic('warning');SFX.warn();setTimeout(()=>nameEl.style.borderColor='',2000);return;}
+  const{amount,rate,tenYr,tenMo,intType}=S,mo=tenYr*12+tenMo,e=calcEMI(amount,rate,mo,intType),tI=Math.max(0,e*mo-amount);
+  S.scenarios.push({name,amount,rate,tenYr,tenMo,emi:e,totalInt:tI,cur:S.cur,sym:S.sym,intType});
+  const btn=document.getElementById('save-btn');btn.textContent='✓ Saved!';
+  SFX.save();haptic('success');toast(`💾 "${name}" saved!`,2200);
+  setTimeout(()=>{btn.textContent='Save This Scenario';},2500);
+  renderSavedInline();
+  renderSavedScreen();
+  updateSavedBadge();
+}
+function loadScenario(i){
+  const sc=S.scenarios[i];if(!sc)return;
+  haptic('medium');SFX.success();
+  // restore state
+  S.amount=sc.amount;S.rate=sc.rate;S.tenYr=sc.tenYr;S.tenMo=sc.tenMo;
+  S.intType=sc.intType||'reducing';
+  // navigate to Loans category first
+  const catBtn=document.querySelector('.cnb[data-cat="loans"]');
+  setCat('loans',catBtn);
+  // activate EMI sub-tab
+  S.loansTab='emi';
+  ['emi','prepay','compare','schedule','eligibility','debtpay'].forEach(t=>{
+    const s=document.getElementById(`ls-${t}`);if(s)s.style.display=t==='emi'?'block':'none';
+  });
+  document.querySelectorAll('#screen-loans .snb').forEach((b,idx)=>b.classList.toggle('active',idx===0));
+  // restore interest type pill
+  document.querySelectorAll('.pill[id^="it-"]').forEach(b=>b.classList.remove('on'));
+  const itBtn=document.getElementById(`it-${S.intType}`);if(itBtn)itBtn.classList.add('on');
+  // rebuild sliders with restored values
+  buildEMISliders();
+  // sliders are rebuilt so set values explicitly
+  setSlVal('sl-amount',S.amount);
+  setSlVal('sl-rate',S.rate);
+  setSlVal('sl-years',S.tenYr);
+  setSlVal('sl-months',S.tenMo);
+  refreshEMI();refreshPrepay();refreshSchedule();
+  document.getElementById('content').scrollTop=0;
+  toast(`📂 "${sc.name}" loaded`);
+}
+function delScenario(i){haptic('medium');SFX.warn();S.scenarios.splice(i,1);renderSavedInline();renderSavedScreen();updateSavedBadge();}
+function renderSavedInline(){
+  const el=document.getElementById('saved-list-inline');if(!el)return;
+  const card=document.getElementById('saved-card');
+  if(!S.scenarios.length){if(card)card.style.display='none';return;}
+  if(card)card.style.display='block';
+  el.innerHTML=S.scenarios.map((sc,i)=>`<div class="scen-card" onclick="loadScenario(${i})">
+    <div class="row-between">
+      <div style="font-family:'Playfair Display',serif;font-size:15px;color:var(--txt);flex:1;margin-right:8px">${sc.name}</div>
+      <button class="scen-del" onclick="event.stopPropagation();delScenario(${i})">✕</button>
+    </div>
+    <div class="scen-emi">${sc.sym||'₹'}${ifmt(sc.emi)}<span style="font-size:11px;color:var(--txt3);font-weight:300">/mo</span></div>
+    <div style="font-size:11px;color:var(--txt2);margin-bottom:2px;font-family:'DM Mono',monospace">${short(sc.amount)} · ${sc.rate.toFixed(2)}% · ${sc.tenYr}y${sc.tenMo}m</div>
+    <div style="font-size:10px;color:var(--gold);font-family:'DM Mono',monospace">Interest: ${short(sc.totalInt)} · ${sc.intType||'reducing'}</div>
+    <div style="font-size:10px;color:var(--blue);margin-top:8px;font-family:'DM Mono',monospace">↗ tap to load</div>
+  </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════
+function setCat(cat,el){
+  haptic('light');SFX.tab();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+cat).classList.add('active');
+  document.querySelectorAll('.cnb').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+  document.getElementById('content').scrollTop=0;
+  if(cat==='loans'){
+    const activeTab=S.loansTab;
+    if(activeTab==='compare'){buildCmpSliders();refreshCmp();}
+    if(activeTab==='eligibility'){buildRevSliders();refreshRev();refreshRevDirect();}
+    if(activeTab==='schedule')refreshSchedule();
+  }
+  if(cat==='invest'){
+    const t=S.investTab||'sip';
+    if(t==='sip')buildInvestSliders_SIP();
+    else if(t==='stepsip')buildInvestSliders_SSIP();
+    else if(t==='lumpsum')buildInvestSliders_LS();
+    else if(t==='goalsip')buildInvestSliders_GSIP();
+    else if(t==='swp')buildInvestSliders_SWP();
+  }
+  if(cat==='property'){
+    if((S.propTab||'rentvbuy')==='rentvbuy')buildPropSliders_RVB();
+    else buildPropSliders_AFF();
+  }
+  if(cat==='savings'){
+    const t=S.savingsTab||'fd';
+    if(t==='fd')buildSavingsSliders_FD();
+    else if(t==='compound')buildSavingsSliders_CI();
+    else if(t==='inflation')buildSavingsSliders_INF();
+    else buildSavingsSliders_TAX();
+  }
+  if(cat==='goals'){
+    const t=S.goalsTab||'retirement';
+    if(t==='retirement')buildGoalsSliders_RET();
+    else if(t==='fire')buildGoalsSliders_FIRE();
+    else renderNW();
+  }
+  if(cat==='saved')renderSavedScreen();
+}
+
+function setLoansTab(tab,el){
+  haptic('light');SFX.tap();S.loansTab=tab;
+  ['emi','prepay','compare','schedule','eligibility','debtpay'].forEach(t=>{
+    const s=document.getElementById(`ls-${t}`);if(s)s.style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.snb').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else{const btns=document.querySelectorAll('.snb');btns.forEach(b=>{if(b.textContent.toLowerCase().includes(tab.slice(0,4)))b.classList.add('active');});}
+  document.getElementById('content').scrollTop=0;
+  if(tab==='compare'){buildCmpSliders();refreshCmp();}
+  if(tab==='eligibility'){buildRevSliders();refreshRev();refreshRevDirect();}
+  if(tab==='schedule')refreshSchedule();
+  if(tab==='debtpay')renderDebtList();
+}
+
+function setIntType(el,type){
+  haptic('light');SFX.tap();S.intType=type;
+  document.querySelectorAll('.pill[id^="it-"]').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');refreshEMI();refreshSchedule();
+}
+function setFreq(f){
+  haptic('light');SFX.tap();S.freq=f;
+  ['onetime','yearly','monthly'].forEach(x=>{const e=document.getElementById(`pf-${x}`);if(e)e.classList.toggle('on',x===f);});
+  const sc=document.getElementById('stepup-card');if(sc)sc.style.display=f==='onetime'?'none':'block';
+  refreshPrepay();
+}
+function setStepUp(mode){
+  haptic('light');SFX.tap();S.stepUpMode=mode;
+  ['none','fixed','pct'].forEach(m=>{const e=document.getElementById(`su-${m}`);if(e)e.classList.toggle('on',m===mode);});
+  document.getElementById('su-fixed-wrap').style.display=mode==='fixed'?'block':'none';
+  document.getElementById('su-pct-wrap').style.display=mode==='pct'?'block':'none';
+  refreshPrepay();
+}
+function setSuFreq(freq){
+  haptic('light');SFX.tap();S.stepUpFreq=freq;
+  ['su-freq-monthly','su-freq-yearly','su-pfreq-monthly','su-pfreq-yearly'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.classList.toggle('on',id.endsWith(freq));
+  });
+  refreshPrepay();
+}
+function setCmpTab(i){
+  haptic('light');SFX.tap();S.cmpActive=i;
+  [0,1,2].forEach(j=>{const b=document.getElementById(`lt-${j}`);if(b)b.classList.toggle('on',j===i);});
+  buildCmpSliders();refreshCmp();
+}
+function setDTI(v,el){
+  haptic('light');SFX.tap();S.dtiLimit=v;
+  ['dti-40','dti-50','dti-60','dti-custom'].forEach(id=>{const b=document.getElementById(id);if(b)b.classList.remove('on');});
+  el.classList.add('on');
+  document.getElementById('dti-custom-wrap').style.display='none';
+  refreshRev();
+}
+function setDTICustom(el){
+  haptic('light');SFX.tap();
+  ['dti-40','dti-50','dti-60','dti-custom'].forEach(id=>{const b=document.getElementById(id);if(b)b.classList.remove('on');});
+  el.classList.add('on');
+  document.getElementById('dti-custom-wrap').style.display='block';
+  document.getElementById('dti-custom-val')?.focus();
+}
+function applyCustomDTI(){
+  const inp=document.getElementById('dti-custom-val'),val=inp?.value?.trim();
+  if(!val)return;
+  const raw=parseFloat(val);
+  if(isNaN(raw)||raw<1||raw>100){toast('⚠️ Enter 1–100.',1800);haptic('warning');SFX.warn();return;}
+  S.dtiLimit=raw;refreshRev();
+}
+function resetAll(){
+  haptic('medium');SFX.warn();
+  S.amount=0;S.rate=0;S.tenYr=0;S.tenMo=0;S.amorPage=1;
+  setSlVal('sl-amount',0);setSlVal('sl-rate',0);setSlVal('sl-years',0);setSlVal('sl-months',0);
+  refreshEMI();refreshPrepay();refreshSchedule();
+  toast('↺ Reset to defaults');
+}
+function goPage(dir){
+  const{amount,rate,tenYr,tenMo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct}=S;
+  const{rows}=buildAmortWithPrepay(amount,rate,tenYr*12+tenMo,prepay,freq,stepUpMode,stepUpFixed,stepUpPct);
+  const pages=Math.max(1,Math.ceil(rows.length/12));
+  S.amorPage=Math.min(pages,Math.max(1,S.amorPage+dir));
+  haptic('light');SFX.tap();refreshSchedule();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PHASE 2 STATE
+// ═══════════════════════════════════════════════════════════════════
+Object.assign(S,{
+  investTab:'sip', propTab:'rentvbuy', savingsTab:'fd', goalsTab:'retirement',
+  fdType:'fd', fdComp:'quarterly', ciComp:4,
+  ageGroup:'below60',
+  nwAssets:[], nwLiabilities:[],
+  // invest
+  sipAmt:5000, sipRate:12, sipYrs:10,
+  ssipAmt:5000, ssipRate:12, ssipYrs:10, ssipStepUp:10,
+  lsAmt:100000, lsRate:12, lsYrs:10,
+  gsipGoal:1000000, gsipRate:12, gsipYrs:5,
+  swpCorpus:5000000, swpWithdrawal:30000, swpRate:8, swpYrs:20,
+  // property
+  rvbPrice:5000000, rvbDown:1000000, rvbRate:8.5, rvbYrs:20,
+  rvbRent:20000, rvbRentRise:5, rvbAppreciation:6, rvbInvest:10,
+  affIncome:100000, affSavings:500000, affRate:8.5, affYrs:20, affDTI:40,
+  // savings
+  fdAmt:100000, fdRate:7, fdYrs:1,
+  ciPrincipal:100000, ciRate:10, ciYrs:10,
+  infAmount:50000, infInflation:6, infYrs:10, infReturn:12,
+  taxIncome:800000,
+  // goals
+  retAge:30, retRetAge:60, retExpense:50000, retInflation:6, retReturn:12, retPostReturn:7,
+  fireAge:30, fireIncome:100000, fireExpense:60000, fireSavings:20000, fireReturn:12, fireWR:4,
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// INVEST TAB
+// ═══════════════════════════════════════════════════════════════════
+function setInvestTab(tab,el){
+  haptic('light');SFX.tab();S.investTab=tab;
+  ['sip','stepsip','lumpsum','goalsip','swp'].forEach(t=>{
+    const s=document.getElementById(`iv-${t}`);if(s)s.style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('#screen-invest .snb').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(tab==='sip')buildInvestSliders_SIP();
+  if(tab==='stepsip')buildInvestSliders_SSIP();
+  if(tab==='lumpsum')buildInvestSliders_LS();
+  if(tab==='goalsip')buildInvestSliders_GSIP();
+  if(tab==='swp')buildInvestSliders_SWP();
+}
+
+// SIP Math
+function sipCorpus(amt,rate,yrs){
+  const r=rate/12/100,n=yrs*12;
+  if(r===0)return amt*n;
+  return amt*(Math.pow(1+r,n)-1)/r*(1+r);
+}
+function stepUpSIPCorpus(amt,rate,yrs,stepUpPct){
+  let corpus=0,monthly=amt,r=rate/12/100;
+  for(let y=0;y<yrs;y++){
+    for(let m=0;m<12;m++){corpus=(corpus+monthly)*(1+r);}
+    monthly*=(1+stepUpPct/100);
+  }
+  return corpus;
+}
+function goalSIP(goal,rate,yrs){
+  const r=rate/12/100,n=yrs*12;
+  if(r===0)return goal/n;
+  return goal*r/(Math.pow(1+r,n)-1)/(1+r);
+}
+
+function buildInvestSliders_SIP(){
+  mkSl('sl-sip-amt','Monthly SIP Amount',S.sipAmt,500,500000,500,v=>{S.sipAmt=v;refreshSIP();},afmt);
+  mkSl('sl-sip-rate','Expected Return (% p.a.)',S.sipRate,1,30,0.5,v=>{S.sipRate=+parseFloat(v).toFixed(1);refreshSIP();},rfmt);
+  mkSl('sl-sip-yrs','Investment Period (Years)',S.sipYrs,1,40,1,v=>{S.sipYrs=v;refreshSIP();},yfmt);
+  refreshSIP();
+}
+function refreshSIP(){
+  const{sipAmt:a,sipRate:r,sipYrs:y}=S;
+  const corpus=sipCorpus(a,r,y);
+  const invested=a*12*y;
+  const returns=corpus-invested;
+  animNum('sip-corpus',short(corpus));
+  document.getElementById('sip-sub').textContent=`${y} years · ${money(a)}/month · ${r}% p.a.`;
+  document.getElementById('sip-invested').textContent=short(invested);
+  document.getElementById('sip-returns').textContent=short(returns);
+  document.getElementById('sip-gainpct').textContent=invested>0?`${(returns/invested*100).toFixed(0)}%`:'0%';
+  drawGenericPie('sip-pie',invested,returns,'#4A9EFF','#3ECF8E');
+  document.getElementById('sip-pie-inv').textContent=`Invested ${Math.round(invested/corpus*100)}%`;
+  document.getElementById('sip-pie-ret').textContent=`Returns ${Math.round(returns/corpus*100)}%`;
+  const d=document.getElementById('sip-result-detail');
+  if(d)d.innerHTML=`<div class="ins tip" style="margin-top:8px"><span class="ins-ico">💡</span><span>At ${r}% p.a., ${money(a)}/month grows to <b style="color:var(--blue)">${short(corpus)}</b> in ${y} years. Your money multiplies <b>${(corpus/Math.max(1,invested)).toFixed(2)}x</b>.</span></div>`;
+}
+
+function buildInvestSliders_SSIP(){
+  mkSl('sl-ssip-amt','Starting Monthly SIP',S.ssipAmt,500,200000,500,v=>{S.ssipAmt=v;refreshSSIP();},afmt);
+  mkSl('sl-ssip-rate','Expected Return (% p.a.)',S.ssipRate,1,30,0.5,v=>{S.ssipRate=+parseFloat(v).toFixed(1);refreshSSIP();},rfmt);
+  mkSl('sl-ssip-yrs','Investment Period (Years)',S.ssipYrs,1,40,1,v=>{S.ssipYrs=v;refreshSSIP();},yfmt);
+  mkSl('sl-ssip-stepup','Annual Step-Up (%)',S.ssipStepUp,5,50,1,v=>{S.ssipStepUp=v;refreshSSIP();},rfmt);
+  refreshSSIP();
+}
+function refreshSSIP(){
+  const{ssipAmt:a,ssipRate:r,ssipYrs:y,ssipStepUp:su}=S;
+  const corpus=stepUpSIPCorpus(a,r,y,su);
+  const regularCorpus=sipCorpus(a,r,y);
+  const invested=a*12*((Math.pow(1+su/100,y)-1)/(su/100));
+  const extra=corpus-regularCorpus;
+  const finalSIP=a*Math.pow(1+su/100,y-1);
+  animNum('ssip-corpus',short(corpus));
+  document.getElementById('ssip-sub').textContent=`+${short(extra)} vs regular SIP`;
+  document.getElementById('ssip-invested').textContent=short(invested);
+  document.getElementById('ssip-extra').textContent=short(extra);
+  document.getElementById('ssip-finalsip').textContent=money(finalSIP);
+  const d=document.getElementById('ssip-result');
+  if(d)d.innerHTML=`<div class="g2" style="margin-bottom:0">
+    <div class="scell"><div class="scell-l">REGULAR SIP CORPUS</div><div class="scell-v" style="color:var(--blue)">${short(regularCorpus)}</div></div>
+    <div class="scell"><div class="scell-l">STEP-UP CORPUS</div><div class="scell-v" style="color:var(--green)">${short(corpus)}</div></div>
+  </div>
+  <div class="ins tip" style="margin-top:10px"><span class="ins-ico">📈</span><span>Stepping up by ${su}% yearly gives you <b style="color:var(--green)">${short(extra)} extra</b> vs a flat SIP — that's a ${(extra/Math.max(1,regularCorpus-a*12*y)*100).toFixed(0)}% bonus on returns.</span></div>`;
+}
+
+function buildInvestSliders_LS(){
+  mkSl('sl-ls-amt','Investment Amount',S.lsAmt,10000,100000000,10000,v=>{S.lsAmt=v;refreshLS();},afmt);
+  mkSl('sl-ls-rate','Expected CAGR (% p.a.)',S.lsRate,1,40,0.5,v=>{S.lsRate=+parseFloat(v).toFixed(1);refreshLS();},rfmt);
+  mkSl('sl-ls-yrs','Investment Period (Years)',S.lsYrs,1,40,1,v=>{S.lsYrs=v;refreshLS();},yfmt);
+  refreshLS();
+}
+function refreshLS(){
+  const{lsAmt:a,lsRate:r,lsYrs:y}=S;
+  const fv=a*Math.pow(1+r/100,y);
+  const profit=fv-a;
+  animNum('ls-fv',short(fv));
+  document.getElementById('ls-sub').textContent=`${money(a)} invested at ${r}% CAGR for ${y} years`;
+  document.getElementById('ls-inv').textContent=short(a);
+  document.getElementById('ls-profit').textContent=short(profit);
+  document.getElementById('ls-cagr').textContent=`${r}%`;
+  // milestones: 2x, 5x, 10x
+  const m=document.getElementById('ls-milestones');
+  if(m){
+    const targets=[{x:2,lbl:'2x'},{x:5,lbl:'5x'},{x:10,lbl:'10x'}];
+    const rule72=Math.round(72/r);
+    m.innerHTML=`<div class="divider"></div>
+    <div class="ins info"><span class="ins-ico">⏱️</span><span>Rule of 72: At ${r}%, your money doubles every <b style="color:var(--gold)">${rule72} years</b>.</span></div>
+    ${targets.map(t=>{const yrs=(Math.log(t.x)/Math.log(1+r/100)).toFixed(1);return`<div class="row-between" style="margin-bottom:8px"><span style="font-size:12px;color:var(--txt2)">${t.lbl} → ${short(a*t.x)}</span><span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--gold)">in ${yrs} years</span></div>`;}).join('')}`;
+  }
+}
+
+function buildInvestSliders_GSIP(){
+  mkSl('sl-gsip-goal','Goal Amount',S.gsipGoal,100000,100000000,100000,v=>{S.gsipGoal=v;refreshGSIP();},afmt);
+  mkSl('sl-gsip-rate','Expected Return (% p.a.)',S.gsipRate,1,30,0.5,v=>{S.gsipRate=+parseFloat(v).toFixed(1);refreshGSIP();},rfmt);
+  mkSl('sl-gsip-yrs','Time to Goal (Years)',S.gsipYrs,1,40,1,v=>{S.gsipYrs=v;refreshGSIP();},yfmt);
+  refreshGSIP();
+}
+function refreshGSIP(){
+  const{gsipGoal:g,gsipRate:r,gsipYrs:y}=S;
+  const sip=goalSIP(g,r,y);
+  const totalInvest=sip*12*y;
+  const returns=g-totalInvest;
+  animNum('gsip-sip',money(sip));
+  document.getElementById('gsip-sub').textContent=`To reach ${short(g)} in ${y} years`;
+  document.getElementById('gsip-goal').textContent=short(g);
+  document.getElementById('gsip-tot').textContent=short(totalInvest);
+  document.getElementById('gsip-ret').textContent=short(Math.max(0,returns));
+  const ins=document.getElementById('gsip-insight');
+  if(ins)ins.innerHTML=`<div class="ins ${sip<50000?'tip':'warn'}" style="margin-top:8px"><span class="ins-ico">${sip<50000?'✅':'⚠️'}</span><span>You need to invest <b style="color:var(--purple)">${money(sip)}/month</b> to reach ${short(g)} in ${y} years. Markets will do the rest — ${short(Math.max(0,returns))} comes from returns.</span></div>`;
+}
+
+function buildInvestSliders_SWP(){
+  mkSl('sl-swp-corpus','Starting Corpus',S.swpCorpus,100000,100000000,100000,v=>{S.swpCorpus=v;refreshSWP();},afmt);
+  mkSl('sl-swp-withdrawal','Monthly Withdrawal',S.swpWithdrawal,1000,500000,1000,v=>{S.swpWithdrawal=v;refreshSWP();},afmt);
+  mkSl('sl-swp-rate','Expected Return (% p.a.)',S.swpRate,1,20,0.5,v=>{S.swpRate=+parseFloat(v).toFixed(1);refreshSWP();},rfmt);
+  mkSl('sl-swp-yrs','Withdrawal Period (Years)',S.swpYrs,1,40,1,v=>{S.swpYrs=v;refreshSWP();},yfmt);
+  refreshSWP();
+}
+function refreshSWP(){
+  const{swpCorpus:c,swpWithdrawal:w,swpRate:r,swpYrs:y}=S;
+  const rMonthly=r/12/100,n=y*12;
+  let bal=c,totalWithdrawn=0,monthsLast=0;
+  for(let i=1;i<=n;i++){bal=bal*(1+rMonthly)-w;totalWithdrawn+=w;if(bal<=0){monthsLast=i;bal=0;break;}monthsLast=i;}
+  const finalBal=Math.max(0,bal);
+  const sustainable=finalBal>0;
+  animNum('swp-months',sustainable?`${y} yrs ✓`:`${Math.floor(monthsLast/12)}y ${monthsLast%12}m`);
+  document.getElementById('swp-sub').textContent=sustainable?`Corpus survives full ${y} years`:`Runs out before ${y} years`;
+  document.getElementById('swp-corpus').textContent=short(c);
+  document.getElementById('swp-withdrawn').textContent=short(totalWithdrawn);
+  document.getElementById('swp-final').textContent=short(finalBal);
+  const d=document.getElementById('swp-result');
+  if(d)d.innerHTML=`<div class="ins ${sustainable?'tip':'warn'}" style="margin-top:8px"><span class="ins-ico">${sustainable?'✅':'⚠️'}</span><span>${sustainable?`Your corpus of ${short(c)} comfortably supports ${money(w)}/month for ${y} years. Final balance: <b style="color:var(--green)">${short(finalBal)}</b>.`:`At ${money(w)}/month, your corpus runs out in ${Math.floor(monthsLast/12)}y ${monthsLast%12}m. Reduce withdrawal to ${money(Math.ceil(c*rMonthly/(1-Math.pow(1+rMonthly,-n))))}/month for sustainability.`}</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PROPERTY TAB
+// ═══════════════════════════════════════════════════════════════════
+function setPropTab(tab,el){
+  haptic('light');SFX.tab();S.propTab=tab;
+  ['rentvbuy','afford'].forEach(t=>{const s=document.getElementById(`pv-${t}`);if(s)s.style.display=t===tab?'block':'none';});
+  document.querySelectorAll('#screen-property .snb').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(tab==='rentvbuy')buildPropSliders_RVB();
+  if(tab==='afford')buildPropSliders_AFF();
+}
+
+function buildPropSliders_RVB(){
+  mkSl('sl-rvb-price','Property Price',S.rvbPrice,500000,100000000,100000,v=>{S.rvbPrice=v;refreshRVB();},afmt);
+  mkSl('sl-rvb-down','Down Payment',S.rvbDown,0,50000000,100000,v=>{S.rvbDown=v;refreshRVB();},afmt);
+  mkSl('sl-rvb-rate','Home Loan Rate (%)',S.rvbRate,5,20,0.1,v=>{S.rvbRate=+parseFloat(v).toFixed(1);refreshRVB();},rfmt);
+  mkSl('sl-rvb-yrs','Loan Tenure (Years)',S.rvbYrs,5,30,1,v=>{S.rvbYrs=v;refreshRVB();},yfmt);
+  mkSl('sl-rvb-rent','Current Monthly Rent',S.rvbRent,5000,500000,1000,v=>{S.rvbRent=v;refreshRVB();},afmt);
+  mkSl('sl-rvb-rentrise','Annual Rent Increase (%)',S.rvbRentRise,0,20,1,v=>{S.rvbRentRise=v;refreshRVB();},rfmt);
+  mkSl('sl-rvb-appreciation','Property Appreciation (%)',S.rvbAppreciation,0,20,1,v=>{S.rvbAppreciation=v;refreshRVB();},rfmt);
+  mkSl('sl-rvb-invest','Investment Return if Renting (%)',S.rvbInvest,5,20,1,v=>{S.rvbInvest=v;refreshRVB();},rfmt);
+  refreshRVB();
+}
+function refreshRVB(){
+  const{rvbPrice:price,rvbDown:down,rvbRate:r,rvbYrs:yrs,rvbRent:rent,rvbRentRise:rr,rvbAppreciation:app,rvbInvest:inv}=S;
+  const loan=price-down;
+  const emi=rEMI(loan,r,yrs*12);
+  const years=10;
+  // BUY costs over 10 years
+  let buyTotalPaid=down,buyInterest=0;
+  let bal=loan;
+  for(let m=1;m<=years*12&&bal>0.5;m++){const interest=bal*(r/12/100);const principal=Math.min(emi-interest,bal);buyInterest+=interest;bal-=principal;buyTotalPaid+=emi;}
+  const propFutureVal=price*Math.pow(1+app/100,years);
+  const buyNetCost=buyTotalPaid-propFutureVal;
+  // RENT costs over 10 years
+  let totalRent=0,monthlyRent=rent;
+  for(let y=0;y<years;y++){totalRent+=monthlyRent*12;monthlyRent*=(1+rr/100);}
+  // opportunity cost: if down payment was invested
+  const oppCost=down*(Math.pow(1+inv/100,years)-1);
+  const rentNetCost=totalRent+oppCost;
+  const buyWins=buyNetCost<rentNetCost;
+  const h=document.getElementById('rvb-hero');
+  if(h)h.innerHTML=`<div class="hero" style="background:linear-gradient(140deg,${buyWins?'#0A1A12 0%,#0D2018':'#150A00 0%,#1F1000'} 100%);border-color:${buyWins?'rgba(62,207,142,0.2)':'rgba(201,168,76,0.2)'};margin-bottom:12px">
+    <div class="hero-bg-pattern"></div>
+    <div class="hl">10-YEAR VERDICT</div>
+    <div class="hv" style="color:${buyWins?'var(--green)':'var(--gold)'}">${buyWins?'Buy Wins 🏠':'Rent Wins 🏘️'}</div>
+    <div class="hsub">${buyWins?`Buying saves ${short(Math.abs(rentNetCost-buyNetCost))} over 10 years`:`Renting saves ${short(Math.abs(rentNetCost-buyNetCost))} over 10 years`}</div>
+    <div class="hgrid g2">
+      <div class="hcell"><div class="hcl">BUY NET COST</div><div class="hcv" style="color:var(--txt)">${short(Math.max(0,buyNetCost))}</div><div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px">after property value</div></div>
+      <div class="hcell"><div class="hcl">RENT NET COST</div><div class="hcv" style="color:var(--txt)">${short(rentNetCost)}</div><div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px">incl. opportunity cost</div></div>
+    </div>
+  </div>`;
+  const d=document.getElementById('rvb-detail');
+  if(d)d.innerHTML=`<div class="g2">
+    <div class="scell"><div class="scell-l">MONTHLY EMI</div><div class="scell-v" style="color:var(--blue)">${money(emi)}</div></div>
+    <div class="scell"><div class="scell-l">CURRENT RENT</div><div class="scell-v" style="color:var(--gold)">${money(rent)}</div></div>
+    <div class="scell"><div class="scell-l">10Y TOTAL PAID (BUY)</div><div class="scell-v">${short(buyTotalPaid)}</div></div>
+    <div class="scell"><div class="scell-l">10Y TOTAL RENT</div><div class="scell-v">${short(totalRent)}</div></div>
+    <div class="scell"><div class="scell-l">PROPERTY VALUE (10Y)</div><div class="scell-v" style="color:var(--green)">${short(propFutureVal)}</div></div>
+    <div class="scell"><div class="scell-l">OPP. COST (DOWN PMT)</div><div class="scell-v" style="color:var(--red)">${short(oppCost)}</div></div>
+  </div>
+  <div class="ins info"><span class="ins-ico">💡</span><span>Opportunity cost: if your ${short(down)} down payment was invested at ${inv}%, it would grow to <b style="color:var(--gold)">${short(down*Math.pow(1+inv/100,years))}</b> in 10 years.</span></div>`;
+}
+
+function buildPropSliders_AFF(){
+  mkSl('sl-aff-income','Monthly Income',S.affIncome,20000,2000000,5000,v=>{S.affIncome=v;refreshAFF();},afmt);
+  mkSl('sl-aff-savings','Available Down Payment',S.affSavings,0,50000000,100000,v=>{S.affSavings=v;refreshAFF();},afmt);
+  mkSl('sl-aff-rate','Home Loan Rate (%)',S.affRate,5,20,0.1,v=>{S.affRate=+parseFloat(v).toFixed(1);refreshAFF();},rfmt);
+  mkSl('sl-aff-yrs','Loan Tenure (Years)',S.affYrs,5,30,1,v=>{S.affYrs=v;refreshAFF();},yfmt);
+  mkSl('sl-aff-dti','DTI Limit (%)',S.affDTI,20,60,5,v=>{S.affDTI=v;refreshAFF();},rfmt);
+  refreshAFF();
+}
+function refreshAFF(){
+  const{affIncome:inc,affSavings:sav,affRate:r,affYrs:yrs,affDTI:dti}=S;
+  const maxEMI=inc*dti/100;
+  const maxLoanAmt=maxLoan(maxEMI,r,yrs);
+  const maxPropertyPrice=maxLoanAmt+sav;
+  const emi=rEMI(maxLoanAmt,r,yrs*12);
+  const h=document.getElementById('aff-hero');
+  if(h)h.innerHTML=`<div class="hero" style="background:linear-gradient(140deg,#0A0F1A 0%,#101828 100%);border-color:rgba(74,158,255,0.2);margin-bottom:12px">
+    <div class="hero-bg-pattern"></div>
+    <div class="hl">MAX PROPERTY PRICE</div>
+    <div class="hv" style="color:var(--blue)">${short(maxPropertyPrice)}</div>
+    <div class="hsub">Based on ${dti}% DTI · ${r}% rate · ${yrs}y tenure</div>
+    <div class="hgrid g3">
+      <div class="hcell"><div class="hcl">MAX LOAN</div><div class="hcv" style="color:var(--txt)">${short(maxLoanAmt)}</div></div>
+      <div class="hcell"><div class="hcl">DOWN PAYMENT</div><div class="hcv" style="color:var(--gold)">${short(sav)}</div></div>
+      <div class="hcell"><div class="hcl">MONTHLY EMI</div><div class="hcv" style="color:var(--green)">${money(emi)}</div></div>
+    </div>
+  </div>`;
+  const d=document.getElementById('aff-detail');
+  if(d)d.innerHTML=`<div class="g2">
+    <div class="scell"><div class="scell-l">INCOME</div><div class="scell-v">${money(inc)}</div></div>
+    <div class="scell"><div class="scell-l">MAX EMI (${dti}%)</div><div class="scell-v" style="color:var(--blue)">${money(maxEMI)}</div></div>
+    <div class="scell"><div class="scell-l">TOTAL INTEREST</div><div class="scell-v" style="color:var(--gold)">${short(Math.max(0,emi*yrs*12-maxLoanAmt))}</div></div>
+    <div class="scell"><div class="scell-l">EMI / INCOME</div><div class="scell-v" style="color:${emi/inc<0.4?'var(--green)':'var(--red)'}">${(emi/inc*100).toFixed(0)}%</div></div>
+  </div>
+  <div class="ins ${emi/inc<0.4?'tip':'warn'}"><span class="ins-ico">${emi/inc<0.4?'✅':'⚠️'}</span><span>${emi/inc<0.4?`Comfortable — EMI is ${(emi/inc*100).toFixed(0)}% of income, well within the 40% guideline.`:`EMI is ${(emi/inc*100).toFixed(0)}% of income. Consider a smaller loan or longer tenure.`}</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SAVINGS TAB
+// ═══════════════════════════════════════════════════════════════════
+function setSavingsTab(tab,el){
+  haptic('light');SFX.tab();S.savingsTab=tab;
+  ['fd','compound','inflation','tax'].forEach(t=>{const s=document.getElementById(`sv-${t}`);if(s)s.style.display=t===tab?'block':'none';});
+  document.querySelectorAll('#screen-savings .snb').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(tab==='fd')buildSavingsSliders_FD();
+  if(tab==='compound')buildSavingsSliders_CI();
+  if(tab==='inflation')buildSavingsSliders_INF();
+  if(tab==='tax')buildSavingsSliders_TAX();
+}
+
+function setFDType(t){
+  haptic('light');SFX.tap();S.fdType=t;
+  document.getElementById('fd-type-fd').classList.toggle('on',t==='fd');
+  document.getElementById('fd-type-rd').classList.toggle('on',t==='rd');
+  refreshFD();
+}
+function setFDComp(c){
+  haptic('light');SFX.tap();S.fdComp=c;
+  ['monthly','quarterly','annually'].forEach(x=>{document.getElementById(`fdc-${x}`)?.classList.toggle('on',x===c);});
+  refreshFD();
+}
+function setCIComp(n,id){
+  haptic('light');SFX.tap();S.ciComp=n;
+  ['ci-daily','ci-monthly','ci-quarterly','ci-annually'].forEach(x=>document.getElementById(x)?.classList.remove('on'));
+  document.getElementById(id)?.classList.add('on');
+  refreshCI();
+}
+
+function buildSavingsSliders_FD(){
+  mkSl('sl-fd-amt',S.fdType==='fd'?'Deposit Amount':'Monthly RD Amount',S.fdAmt,1000,10000000,1000,v=>{S.fdAmt=v;refreshFD();},afmt);
+  mkSl('sl-fd-rate','Interest Rate (% p.a.)',S.fdRate,1,15,0.1,v=>{S.fdRate=+parseFloat(v).toFixed(1);refreshFD();},rfmt);
+  mkSl('sl-fd-yrs','Tenure (Years)',S.fdYrs,1,10,1,v=>{S.fdYrs=v;refreshFD();},yfmt);
+  refreshFD();
+}
+function refreshFD(){
+  const{fdAmt:a,fdRate:r,fdYrs:y,fdType:t,fdComp:c}=S;
+  let maturity,principal,interest;
+  const n={monthly:12,quarterly:4,annually:1}[c]||4;
+  if(t==='fd'){
+    principal=a;
+    maturity=a*Math.pow(1+r/(100*n),n*y);
+    interest=maturity-principal;
+  } else {
+    // RD formula: M = R*(((1+i)^n - 1)/i)*(1+i) where i=r/(n*100), n=months
+    const i=r/(12*100),mo=y*12;
+    maturity=a*((Math.pow(1+i,mo)-1)/i)*(1+i);
+    principal=a*mo;interest=maturity-principal;
+  }
+  animNum('fd-maturity',short(maturity));
+  document.getElementById('fd-sub').textContent=`${t==='fd'?'FD':'RD'} · ${r}% · ${c} compounding · ${y} ${y===1?'year':'years'}`;
+  document.getElementById('fd-principal').textContent=short(principal);
+  document.getElementById('fd-interest').textContent=short(interest);
+  document.getElementById('fd-yield').textContent=`${(interest/principal/y*100).toFixed(2)}%`;
+  const d=document.getElementById('fd-result-detail');
+  if(d)d.innerHTML=`<div class="ins info"><span class="ins-ico">💰</span><span>${t==='fd'?`${money(a)} FD at ${r}% (${c}) matures to <b style="color:var(--gold)">${short(maturity)}</b> in ${y} years.`:`Monthly RD of ${money(a)} at ${r}% grows to <b style="color:var(--gold)">${short(maturity)}</b> in ${y} years.`} Interest earned: <b>${short(interest)}</b>.</span></div>`;
+}
+
+function buildSavingsSliders_CI(){
+  mkSl('sl-ci-principal','Principal Amount',S.ciPrincipal,1000,100000000,1000,v=>{S.ciPrincipal=v;refreshCI();},afmt);
+  mkSl('sl-ci-rate','Interest Rate (% p.a.)',S.ciRate,1,30,0.5,v=>{S.ciRate=+parseFloat(v).toFixed(1);refreshCI();},rfmt);
+  mkSl('sl-ci-yrs','Time Period (Years)',S.ciYrs,1,40,1,v=>{S.ciYrs=v;refreshCI();},yfmt);
+  refreshCI();
+}
+function refreshCI(){
+  const{ciPrincipal:p,ciRate:r,ciYrs:y,ciComp:n}=S;
+  const final=p*Math.pow(1+r/(100*n),n*y);
+  const interest=final-p;
+  animNum('ci-final',short(final));
+  document.getElementById('ci-sub').textContent=`${money(p)} at ${r}% for ${y} years`;
+  document.getElementById('ci-principal').textContent=short(p);
+  document.getElementById('ci-interest').textContent=short(interest);
+  document.getElementById('ci-multi').textContent=`${(final/p).toFixed(2)}x`;
+  const rule=document.getElementById('ci-rule72');
+  if(rule){const dbl=Math.round(72/r);rule.innerHTML=`<div class="ins info"><span class="ins-ico">⏱️</span><span>Rule of 72: At ${r}%, money doubles every <b style="color:var(--gold)">${dbl} years</b>. Your ${money(p)} → ${short(p*2)} by year ${dbl}.</span></div>`;}
+}
+
+function buildSavingsSliders_INF(){
+  mkSl('sl-inf-amount','Current Monthly Expense',S.infAmount,1000,1000000,1000,v=>{S.infAmount=v;refreshINF();},afmt);
+  mkSl('sl-inf-inflation','Inflation Rate (% p.a.)',S.infInflation,2,15,0.5,v=>{S.infInflation=+parseFloat(v).toFixed(1);refreshINF();},rfmt);
+  mkSl('sl-inf-yrs','Years',S.infYrs,1,40,1,v=>{S.infYrs=v;refreshINF();},yfmt);
+  mkSl('sl-inf-return','Investment Return (%)',S.infReturn,1,30,0.5,v=>{S.infReturn=+parseFloat(v).toFixed(1);refreshINF();},rfmt);
+  refreshINF();
+}
+function refreshINF(){
+  const{infAmount:a,infInflation:inf,infYrs:y,infReturn:ret}=S;
+  const futureValue=a*Math.pow(1+inf/100,y);
+  const loss=(1-a/futureValue)*100;
+  const realReturn=((1+ret/100)/(1+inf/100)-1)*100;
+  animNum('inf-future',money(futureValue));
+  document.getElementById('inf-sub').textContent=`${money(a)}/month today → ${money(futureValue)}/month in ${y} years`;
+  document.getElementById('inf-today').textContent=money(a);
+  document.getElementById('inf-loss').textContent=`${loss.toFixed(1)}%`;
+  document.getElementById('inf-real').textContent=`${realReturn.toFixed(2)}%`;
+  const d=document.getElementById('inf-result');
+  if(d)d.innerHTML=`<div class="g2">
+    <div class="scell"><div class="scell-l">TODAY'S BUYING POWER</div><div class="scell-v" style="color:var(--txt)">${money(a)}</div></div>
+    <div class="scell"><div class="scell-l">IN ${y} YEARS NEEDS</div><div class="scell-v" style="color:var(--red)">${money(futureValue)}</div></div>
+    <div class="scell"><div class="scell-l">REAL RETURN (AFTER INF)</div><div class="scell-v" style="color:var(--green)">${realReturn.toFixed(2)}%</div></div>
+    <div class="scell"><div class="scell-l">SIP NEEDED TO BEAT INF</div><div class="scell-v" style="color:var(--gold)">${money(goalSIP(futureValue*12*y,ret,y))}</div></div>
+  </div>
+  <div class="ins warn"><span class="ins-ico">📉</span><span>At ${inf}% inflation, ${money(a)} today has the buying power of only <b style="color:var(--red)">${money(a/Math.pow(1+inf/100,y))}</b> in ${y} years.</span></div>`;
+}
+
+function buildSavingsSliders_TAX(){
+  mkSl('sl-tax-income','Annual Gross Income',S.taxIncome,300000,10000000,50000,v=>{S.taxIncome=v;refreshTax();},afmt);
+  refreshTax();
+}
+function setAgeGroup(g){
+  haptic('light');SFX.tap();S.ageGroup=g;
+  ['below60','60to80','above80'].forEach(x=>document.getElementById(`age-${x}`)?.classList.toggle('on',x===g));
+  refreshTax();
+}
+function refreshTax(){
+  const income=S.taxIncome;
+  const c80=Math.min(parseFloat(document.getElementById('tax-80c')?.value||0),150000);
+  const d80=parseFloat(document.getElementById('tax-80d')?.value||0);
+  const hra=parseFloat(document.getElementById('tax-hra')?.value||0);
+  const int24b=Math.min(parseFloat(document.getElementById('tax-24b')?.value||0),200000);
+  const stdDeduction=50000;
+  // OLD REGIME
+  const oldTaxable=Math.max(0,income-stdDeduction-c80-d80-hra-int24b);
+  function calcOldTax(taxable,ag){
+    let tax=0;
+    const slabs=ag==='above80'?
+      [[0,500000,0],[500000,1000000,0.2],[1000000,Infinity,0.3]]:
+      ag==='60to80'?
+      [[0,300000,0],[300000,500000,0.05],[500000,1000000,0.2],[1000000,Infinity,0.3]]:
+      [[0,250000,0],[250000,500000,0.05],[500000,1000000,0.2],[1000000,Infinity,0.3]];
+    slabs.forEach(([lo,hi,rate])=>{if(taxable>lo){tax+=(Math.min(taxable,hi)-lo)*rate;}});
+    return tax;
+  }
+  const oldTax=calcOldTax(oldTaxable,S.ageGroup);
+  const oldCess=oldTax*0.04;
+  const oldTotal=oldTax+oldCess;
+  // NEW REGIME (FY24-25)
+  const newTaxable=Math.max(0,income-50000); // only std deduction
+  function calcNewTax(taxable){
+    let tax=0;
+    const slabs=[[0,300000,0],[300000,600000,0.05],[600000,900000,0.1],[900000,1200000,0.15],[1200000,1500000,0.2],[1500000,Infinity,0.3]];
+    slabs.forEach(([lo,hi,rate])=>{if(taxable>lo){tax+=(Math.min(taxable,hi)-lo)*rate;}});
+    return tax;
+  }
+  let newTax=calcNewTax(newTaxable);
+  if(newTaxable<=700000)newTax=Math.max(0,newTax-25000); // rebate 87A
+  const newCess=newTax*0.04;
+  const newTotal=newTax+newCess;
+  const saving=Math.abs(oldTotal-newTotal);
+  const oldWins=oldTotal<newTotal;
+  const el=document.getElementById('tax-result');
+  if(!el)return;
+  el.innerHTML=`<div class="hero" style="background:linear-gradient(140deg,${oldWins?'#120A1A 0%,#1A0D28':'#0A1A12 0%,#0D2018'} 100%);border-color:${oldWins?'rgba(167,139,250,0.2)':'rgba(62,207,142,0.2)'};margin-bottom:12px">
+    <div class="hero-bg-pattern"></div>
+    <div class="hl">RECOMMENDED REGIME</div>
+    <div class="hv" style="color:${oldWins?'var(--purple)':'var(--green)'}">${oldWins?'Old Regime':'New Regime'}</div>
+    <div class="hsub">Save ${short(saving)} by choosing ${oldWins?'Old':'New'} Regime</div>
+    <div class="hgrid g2">
+      <div class="hcell"><div class="hcl">OLD REGIME TAX</div><div class="hcv" style="color:${oldWins?'var(--green)':'var(--red)'}">${short(oldTotal)}</div></div>
+      <div class="hcell"><div class="hcl">NEW REGIME TAX</div><div class="hcv" style="color:${!oldWins?'var(--green)':'var(--red)'}">${short(newTotal)}</div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title"><span class="ct-ico">📊</span>Old Regime Breakdown</div>
+    <div class="g2">
+      <div class="scell"><div class="scell-l">GROSS INCOME</div><div class="scell-v">${short(income)}</div></div>
+      <div class="scell"><div class="scell-l">TOTAL DEDUCTIONS</div><div class="scell-v" style="color:var(--green)">${short(income-oldTaxable)}</div></div>
+      <div class="scell"><div class="scell-l">TAXABLE INCOME</div><div class="scell-v" style="color:var(--gold)">${short(oldTaxable)}</div></div>
+      <div class="scell"><div class="scell-l">TAX + CESS</div><div class="scell-v" style="color:var(--red)">${short(oldTotal)}</div></div>
+      <div class="scell"><div class="scell-l">EFFECTIVE RATE</div><div class="scell-v">${income>0?(oldTotal/income*100).toFixed(2):0}%</div></div>
+      <div class="scell"><div class="scell-l">IN-HAND (ANNUAL)</div><div class="scell-v" style="color:var(--green)">${short(income-oldTotal)}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-ico">📊</span>New Regime Breakdown</div>
+    <div class="g2">
+      <div class="scell"><div class="scell-l">GROSS INCOME</div><div class="scell-v">${short(income)}</div></div>
+      <div class="scell"><div class="scell-l">STD DEDUCTION</div><div class="scell-v" style="color:var(--green)">${short(50000)}</div></div>
+      <div class="scell"><div class="scell-l">TAXABLE INCOME</div><div class="scell-v" style="color:var(--gold)">${short(newTaxable)}</div></div>
+      <div class="scell"><div class="scell-l">TAX + CESS</div><div class="scell-v" style="color:var(--red)">${short(newTotal)}</div></div>
+      <div class="scell"><div class="scell-l">EFFECTIVE RATE</div><div class="scell-v">${income>0?(newTotal/income*100).toFixed(2):0}%</div></div>
+      <div class="scell"><div class="scell-l">IN-HAND (ANNUAL)</div><div class="scell-v" style="color:var(--green)">${short(income-newTotal)}</div></div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// GOALS TAB
+// ═══════════════════════════════════════════════════════════════════
+function setGoalsTab(tab,el){
+  haptic('light');SFX.tab();S.goalsTab=tab;
+  ['retirement','fire','networth'].forEach(t=>{const s=document.getElementById(`gl-${t}`);if(s)s.style.display=t===tab?'block':'none';});
+  document.querySelectorAll('#screen-goals .snb').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(tab==='retirement')buildGoalsSliders_RET();
+  if(tab==='fire')buildGoalsSliders_FIRE();
+  if(tab==='networth')renderNW();
+}
+
+function buildGoalsSliders_RET(){
+  mkSl('sl-ret-age','Current Age',S.retAge,20,60,1,v=>{S.retAge=v;refreshRET();},v=>`${v}y`);
+  mkSl('sl-ret-retage','Retirement Age',S.retRetAge,40,80,1,v=>{S.retRetAge=v;refreshRET();},v=>`${v}y`);
+  mkSl('sl-ret-expense','Current Monthly Expense',S.retExpense,5000,500000,1000,v=>{S.retExpense=v;refreshRET();},afmt);
+  mkSl('sl-ret-inflation','Inflation Rate (%)',S.retInflation,2,12,0.5,v=>{S.retInflation=+parseFloat(v).toFixed(1);refreshRET();},rfmt);
+  mkSl('sl-ret-return','Pre-Retirement Return (%)',S.retReturn,5,20,0.5,v=>{S.retReturn=+parseFloat(v).toFixed(1);refreshRET();},rfmt);
+  mkSl('sl-ret-postreturn','Post-Retirement Return (%)',S.retPostReturn,3,15,0.5,v=>{S.retPostReturn=+parseFloat(v).toFixed(1);refreshRET();},rfmt);
+  refreshRET();
+}
+function refreshRET(){
+  const{retAge:age,retRetAge:retAge,retExpense:exp,retInflation:inf,retReturn:ret,retPostReturn:post}=S;
+  const yrsToRetire=Math.max(1,retAge-age);
+  const lifeExpectancy=85;
+  const yrsInRetirement=Math.max(1,lifeExpectancy-retAge);
+  const expAtRetirement=exp*12*Math.pow(1+inf/100,yrsToRetire);
+  const realPostRate=((1+post/100)/(1+inf/100)-1)*100;
+  // corpus needed to sustain retirement using perpetuity / annuity
+  const corpus4pct=expAtRetirement*25; // 4% rule
+  const r=realPostRate/100/12,n=yrsInRetirement*12;
+  const corpusNeeded=r>0?expAtRetirement/12*(1-Math.pow(1+r,-n))/r*Math.pow(1+inf/100/12,1):expAtRetirement*yrsInRetirement;
+  const sipNeeded=goalSIP(corpusNeeded,ret,yrsToRetire);
+  const realRate=((1+ret/100)/(1+inf/100)-1)*100;
+  animNum('ret-corpus',short(corpusNeeded));
+  document.getElementById('ret-sub').textContent=`Retire at ${retAge} · ${yrsToRetire} years to go · ${yrsInRetirement} years post-retirement`;
+  document.getElementById('ret-sip').textContent=money(sipNeeded);
+  document.getElementById('ret-yrs').textContent=`${yrsToRetire}y`;
+  document.getElementById('ret-4pct').textContent=short(corpus4pct);
+  document.getElementById('ret-real').textContent=`${realRate.toFixed(2)}%`;
+  const ins=document.getElementById('ret-insight');
+  if(ins)ins.innerHTML=`<div class="ins tip"><span class="ins-ico">🎯</span><span>Your ${money(exp)}/month today becomes <b style="color:var(--gold)">${money(expAtRetirement/12)}/month</b> at retirement. To fund this for ${yrsInRetirement} years, you need a corpus of <b style="color:var(--green)">${short(corpusNeeded)}</b>. Start investing <b style="color:var(--gold)">${money(sipNeeded)}/month</b> now.</span></div>`;
+}
+
+function buildGoalsSliders_FIRE(){
+  mkSl('sl-fire-age','Current Age',S.fireAge,20,60,1,v=>{S.fireAge=v;refreshFIRE();},v=>`${v}y`);
+  mkSl('sl-fire-income','Monthly Income',S.fireIncome,20000,2000000,5000,v=>{S.fireIncome=v;refreshFIRE();},afmt);
+  mkSl('sl-fire-expense','Monthly Expense',S.fireExpense,10000,1000000,5000,v=>{S.fireExpense=v;refreshFIRE();},afmt);
+  mkSl('sl-fire-savings','Monthly Savings / Investment',S.fireSavings,1000,500000,1000,v=>{S.fireSavings=v;refreshFIRE();},afmt);
+  mkSl('sl-fire-return','Expected Return (%)',S.fireReturn,5,20,0.5,v=>{S.fireReturn=+parseFloat(v).toFixed(1);refreshFIRE();},rfmt);
+  mkSl('sl-fire-wr','Withdrawal Rate (%)',S.fireWR,2,6,0.5,v=>{S.fireWR=+parseFloat(v).toFixed(1);refreshFIRE();},rfmt);
+  refreshFIRE();
+}
+function refreshFIRE(){
+  const{fireAge:age,fireIncome:inc,fireExpense:exp,fireSavings:sav,fireReturn:ret,fireWR:wr}=S;
+  const fireNumber=exp*12*(100/wr);
+  const r=ret/12/100;
+  let corpus=0,months=0;
+  while(corpus<fireNumber&&months<600){corpus=(corpus+sav)*(1+r);months++;}
+  const fireYrs=Math.floor(months/12);
+  const fireMo=months%12;
+  const fireAge2=age+fireYrs;
+  const savRate=inc>0?(sav/inc*100):0;
+  animNum('fire-number',short(fireNumber));
+  document.getElementById('fire-sub').textContent=`At ${wr}% withdrawal rate · ${money(exp*12)}/year expenses`;
+  document.getElementById('fire-yrs').textContent=`${fireYrs}y ${fireMo}m`;
+  document.getElementById('fire-age').textContent=`Age ${fireAge2}`;
+  document.getElementById('fire-savrate').textContent=`${savRate.toFixed(0)}%`;
+  document.getElementById('fire-invest').textContent=money(sav);
+  const ins=document.getElementById('fire-insight');
+  if(ins)ins.innerHTML=`<div class="g2" style="margin-bottom:10px">
+    <div class="scell"><div class="scell-l">FIRE NUMBER</div><div class="scell-v" style="color:var(--gold)">${short(fireNumber)}</div></div>
+    <div class="scell"><div class="scell-l">MONTHLY DRAWDOWN</div><div class="scell-v" style="color:var(--green)">${money(exp)}</div></div>
+  </div>
+  <div class="ins ${savRate>=30?'tip':savRate>=20?'info':'warn'}"><span class="ins-ico">${savRate>=30?'🔥':savRate>=20?'📈':'⚠️'}</span><span>Savings rate: <b style="color:var(--gold)">${savRate.toFixed(0)}%</b>. ${savRate>=50?'Exceptional! You\'re on a lean FIRE path.':savRate>=30?'Great! You could FIRE in '+fireYrs+' years at age '+fireAge2+'.':savRate>=20?'Good start. Increasing savings rate speeds up FIRE significantly.':'Low savings rate. Aim for 30%+ to reach FIRE in a reasonable timeframe.'}</span></div>`;
+}
+
+// NET WORTH
+function addNWItem(type){
+  haptic('light');SFX.tap();
+  if(type==='asset')S.nwAssets.push({name:'',value:0});
+  else S.nwLiabilities.push({name:'',value:0});
+  renderNW();
+}
+function renderNW(){
+  const al=document.getElementById('nw-assets-list');
+  const ll=document.getElementById('nw-liab-list');
+  if(al)al.innerHTML=S.nwAssets.map((a,i)=>`<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-bottom:8px;align-items:center">
+    <input class="ninput" value="${a.name}" placeholder="e.g. Savings, Stock, Gold" oninput="S.nwAssets[${i}].name=this.value;calcNW()">
+    <input class="ninput" type="number" value="${a.value}" style="width:110px" oninput="S.nwAssets[${i}].value=parseFloat(this.value)||0;calcNW()">
+    <button onclick="S.nwAssets.splice(${i},1);renderNW()" style="background:var(--redL);border:none;border-radius:7px;padding:7px 10px;color:var(--red);cursor:pointer;font-size:12px;font-weight:700">✕</button>
+  </div>`).join('');
+  if(ll)ll.innerHTML=S.nwLiabilities.map((l,i)=>`<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-bottom:8px;align-items:center">
+    <input class="ninput" value="${l.name}" placeholder="e.g. Home Loan, Credit Card" oninput="S.nwLiabilities[${i}].name=this.value;calcNW()">
+    <input class="ninput" type="number" value="${l.value}" style="width:110px" oninput="S.nwLiabilities[${i}].value=parseFloat(this.value)||0;calcNW()">
+    <button onclick="S.nwLiabilities.splice(${i},1);renderNW()" style="background:var(--redL);border:none;border-radius:7px;padding:7px 10px;color:var(--red);cursor:pointer;font-size:12px;font-weight:700">✕</button>
+  </div>`).join('');
+  calcNW();
+}
+function calcNW(){
+  const totalAssets=S.nwAssets.reduce((s,a)=>s+a.value,0);
+  const totalLiab=S.nwLiabilities.reduce((s,l)=>s+l.value,0);
+  const netWorth=totalAssets-totalLiab;
+  const s=document.getElementById('nw-summary');
+  if(!s)return;
+  const positive=netWorth>=0;
+  s.innerHTML=`<div class="hero" style="background:linear-gradient(140deg,${positive?'#0A1A12 0%,#0D2018':'#1A0A0A 0%,#250D0D'} 100%);border-color:${positive?'rgba(62,207,142,0.2)':'rgba(255,90,90,0.2)'};margin-bottom:12px">
+    <div class="hero-bg-pattern"></div>
+    <div class="hl">NET WORTH</div>
+    <div class="hv" style="color:${positive?'var(--green)':'var(--red)'}">${short(Math.abs(netWorth))}${positive?'':' (negative)'}</div>
+    <div class="hgrid g3" style="margin-top:18px">
+      <div class="hcell"><div class="hcl">TOTAL ASSETS</div><div class="hcv" style="color:var(--green)">${short(totalAssets)}</div></div>
+      <div class="hcell"><div class="hcl">TOTAL LIABILITIES</div><div class="hcv" style="color:var(--red)">${short(totalLiab)}</div></div>
+      <div class="hcell"><div class="hcl">ASSET/LIAB RATIO</div><div class="hcv" style="color:var(--gold)">${totalLiab>0?(totalAssets/totalLiab).toFixed(2):'∞'}</div></div>
+    </div>
+  </div>
+  ${S.nwAssets.length>0?`<div class="card"><div class="card-title"><span class="ct-ico">📊</span>Asset Breakdown</div>
+  ${S.nwAssets.map(a=>`<div class="bar-row"><div class="bar-top"><span style="font-size:12px;color:var(--txt2)">${a.name||'Asset'}</span><b style="color:var(--green)">${short(a.value)}</b></div><div class="bar-bg"><div class="bar-fill" style="background:var(--green);width:${totalAssets>0?Math.round(a.value/totalAssets*100):0}%"></div></div></div>`).join('')}</div>`:''}
+  ${S.nwLiabilities.length>0?`<div class="card"><div class="card-title"><span class="ct-ico">📉</span>Liability Breakdown</div>
+  ${S.nwLiabilities.map(l=>`<div class="bar-row"><div class="bar-top"><span style="font-size:12px;color:var(--txt2)">${l.name||'Liability'}</span><b style="color:var(--red)">${short(l.value)}</b></div><div class="bar-bg"><div class="bar-fill" style="background:var(--red);width:${totalLiab>0?Math.round(l.value/totalLiab*100):0}%"></div></div></div>`).join('')}</div>`:''}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SHARED PIE HELPER
+// ═══════════════════════════════════════════════════════════════════
+function drawGenericPie(canvasId,v1,v2,c1,c2){
+  const c=document.getElementById(canvasId);if(!c)return;
+  const ctx=c.getContext('2d'),W=180,H=180,cx=90,cy=90,R=82,inner=50;
+  ctx.clearRect(0,0,W,H);
+  const total=v1+v2;if(total<=0)return;
+  const pA=(v1/total)*Math.PI*2;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+pA);ctx.closePath();ctx.fillStyle=c1;ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,-Math.PI/2+pA,Math.PI*1.5);ctx.closePath();ctx.fillStyle=c2;ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,inner,0,Math.PI*2);ctx.fillStyle='#111419';ctx.fill();
+  ctx.fillStyle='#F0F2F5';ctx.font='bold 11px Playfair Display,serif';ctx.textAlign='center';
+  ctx.fillText(short(total),cx,cy+5);
+}
+
+
+
+// ═══════════════════════════════════════════════════════════════════
+// UNIVERSAL SAVE / LOAD SYSTEM
+// ═══════════════════════════════════════════════════════════════════
+const CAT_META={
+  loans:{icon:'💳',color:'var(--blue)',label:'Loans'},
+  invest:{icon:'📈',color:'var(--green)',label:'Invest'},
+  property:{icon:'🏠',color:'var(--gold)',label:'Property'},
+  savings:{icon:'💰',color:'var(--purple)',label:'Savings'},
+  goals:{icon:'🎯',color:'var(--red)',label:'Goals'},
+};
+
+function getScenarioSnapshot(cat,sub){
+  const snap={cat,sub,sym:S.sym,cur:S.cur,ts:Date.now()};
+  if(cat==='invest'){
+    if(sub==='sip'){snap.inputs={amt:S.sipAmt,rate:S.sipRate,yrs:S.sipYrs};snap.result=short(sipCorpus(S.sipAmt,S.sipRate,S.sipYrs));snap.label=`${money(S.sipAmt)}/mo · ${S.sipRate}% · ${S.sipYrs}y`;}
+    if(sub==='stepsip'){snap.inputs={amt:S.ssipAmt,rate:S.ssipRate,yrs:S.ssipYrs,stepUp:S.ssipStepUp};snap.result=short(stepUpSIPCorpus(S.ssipAmt,S.ssipRate,S.ssipYrs,S.ssipStepUp));snap.label=`${money(S.ssipAmt)}/mo · ${S.ssipStepUp}% step-up · ${S.ssipYrs}y`;}
+    if(sub==='lumpsum'){snap.inputs={amt:S.lsAmt,rate:S.lsRate,yrs:S.lsYrs};snap.result=short(S.lsAmt*Math.pow(1+S.lsRate/100,S.lsYrs));snap.label=`${short(S.lsAmt)} · ${S.lsRate}% · ${S.lsYrs}y`;}
+    if(sub==='goalsip'){snap.inputs={goal:S.gsipGoal,rate:S.gsipRate,yrs:S.gsipYrs};snap.result=money(goalSIP(S.gsipGoal,S.gsipRate,S.gsipYrs))+'/mo';snap.label=`Goal ${short(S.gsipGoal)} · ${S.gsipRate}% · ${S.gsipYrs}y`;}
+    if(sub==='swp'){snap.inputs={corpus:S.swpCorpus,withdrawal:S.swpWithdrawal,rate:S.swpRate,yrs:S.swpYrs};snap.result=money(S.swpWithdrawal)+'/mo';snap.label=`${short(S.swpCorpus)} corpus · ${S.swpRate}%`;}
+  }
+  if(cat==='property'){
+    if(sub==='rentvbuy'){snap.inputs={price:S.rvbPrice,down:S.rvbDown,rate:S.rvbRate,yrs:S.rvbYrs,rent:S.rvbRent,rentRise:S.rvbRentRise,app:S.rvbAppreciation,inv:S.rvbInvest};snap.label=`${short(S.rvbPrice)} · ${money(S.rvbRent)}/mo rent`;}
+    if(sub==='afford'){snap.inputs={income:S.affIncome,savings:S.affSavings,rate:S.affRate,yrs:S.affYrs,dti:S.affDTI};snap.result=short(maxLoan(S.affIncome*S.affDTI/100,S.affRate,S.affYrs)+S.affSavings);snap.label=`${money(S.affIncome)} income · ${S.affDTI}% DTI`;}
+  }
+  if(cat==='savings'){
+    if(sub==='fd'){snap.inputs={amt:S.fdAmt,rate:S.fdRate,yrs:S.fdYrs,type:S.fdType,comp:S.fdComp};const n={monthly:12,quarterly:4,annually:1}[S.fdComp];snap.result=short(S.fdType==='fd'?S.fdAmt*Math.pow(1+S.fdRate/(100*n),n*S.fdYrs):S.fdAmt*12*S.fdYrs*(1+S.fdRate/200));snap.label=`${short(S.fdAmt)} · ${S.fdRate}% · ${S.fdYrs}y ${S.fdType.toUpperCase()}`;}
+    if(sub==='compound'){snap.inputs={principal:S.ciPrincipal,rate:S.ciRate,yrs:S.ciYrs,comp:S.ciComp};snap.result=short(S.ciPrincipal*Math.pow(1+S.ciRate/(100*S.ciComp),S.ciComp*S.ciYrs));snap.label=`${short(S.ciPrincipal)} · ${S.ciRate}% · ${S.ciYrs}y`;}
+    if(sub==='inflation'){snap.inputs={amount:S.infAmount,inflation:S.infInflation,yrs:S.infYrs,ret:S.infReturn};snap.result=money(S.infAmount*Math.pow(1+S.infInflation/100,S.infYrs));snap.label=`${money(S.infAmount)}/mo · ${S.infInflation}% inflation · ${S.infYrs}y`;}
+    if(sub==='tax'){snap.inputs={income:S.taxIncome,ageGroup:S.ageGroup};snap.result=short(S.taxIncome);snap.label=`Income ${short(S.taxIncome)} · ${S.ageGroup}`;}
+  }
+  if(cat==='goals'){
+    if(sub==='retirement'){snap.inputs={age:S.retAge,retAge:S.retRetAge,expense:S.retExpense,inflation:S.retInflation,ret:S.retReturn,post:S.retPostReturn};snap.label=`Retire at ${S.retRetAge} · ${money(S.retExpense)}/mo`;}
+    if(sub==='fire'){snap.inputs={age:S.fireAge,income:S.fireIncome,expense:S.fireExpense,savings:S.fireSavings,ret:S.fireReturn,wr:S.fireWR};snap.result=short(S.fireExpense*12*(100/S.fireWR));snap.label=`${money(S.fireSavings)}/mo savings · ${S.fireWR}% WR`;}
+  }
+  return snap;
+}
+
+function saveUniversal(cat,sub){
+  const nameId={
+    invest:{sip:'sip-savename',stepsip:'ssip-savename',lumpsum:'ls-savename',goalsip:'gsip-savename',swp:'swp-savename'},
+    property:{rentvbuy:'rvb-savename',afford:'aff-savename'},
+    savings:{fd:'fd-savename',compound:'ci-savename',inflation:'inf-savename',tax:'tax-savename'},
+    goals:{retirement:'ret-savename',fire:'fire-savename'},
+  };
+  const inputId=nameId[cat]?.[sub];
+  const nameEl=inputId?document.getElementById(inputId):null;
+  const name=(nameEl?.value||'').trim();
+  if(!name){
+    if(nameEl){nameEl.style.borderColor='var(--red)';setTimeout(()=>nameEl.style.borderColor='',2000);}
+    toast('⚠️ Enter a scenario name first.',2000);haptic('warning');SFX.warn();return;
+  }
+  const snap=getScenarioSnapshot(cat,sub);
+  snap.name=name;
+  if(!S.uScenarios)S.uScenarios=[];
+  S.uScenarios.push(snap);
+  if(nameEl)nameEl.value='';
+  SFX.save();haptic('success');
+  toast(`💾 "${name}" saved!`,2200);
+  updateSavedBadge();
+}
+
+function updateSavedBadge(){
+  const btn=document.getElementById('cnb-saved');
+  if(!btn)return;
+  const total=(S.uScenarios||[]).length+(S.scenarios||[]).length;
+  btn.querySelector('.ci').textContent=total>0?'💾':'💾';
+  // show dot badge if any saved
+  let dot=btn.querySelector('.save-dot');
+  if(total>0&&!dot){dot=document.createElement('span');dot.className='save-dot';dot.style.cssText='position:absolute;top:3px;right:3px;width:6px;height:6px;background:var(--gold);border-radius:50%';btn.style.position='relative';btn.appendChild(dot);}
+  else if(total===0&&dot)dot.remove();
+}
+
+function loadUniversalScenario(idx){
+  const sc=S.uScenarios[idx];if(!sc)return;
+  haptic('medium');SFX.success();
+  const{cat,sub,inputs}=sc;
+
+  // ── Restore state ──
+  if(cat==='invest'){
+    if(sub==='sip')Object.assign(S,{sipAmt:inputs.amt,sipRate:inputs.rate,sipYrs:inputs.yrs});
+    if(sub==='stepsip')Object.assign(S,{ssipAmt:inputs.amt,ssipRate:inputs.rate,ssipYrs:inputs.yrs,ssipStepUp:inputs.stepUp});
+    if(sub==='lumpsum')Object.assign(S,{lsAmt:inputs.amt,lsRate:inputs.rate,lsYrs:inputs.yrs});
+    if(sub==='goalsip')Object.assign(S,{gsipGoal:inputs.goal,gsipRate:inputs.rate,gsipYrs:inputs.yrs});
+    if(sub==='swp')Object.assign(S,{swpCorpus:inputs.corpus,swpWithdrawal:inputs.withdrawal,swpRate:inputs.rate,swpYrs:inputs.yrs});
+    S.investTab=sub;
+  }
+  if(cat==='property'){
+    if(sub==='rentvbuy')Object.assign(S,{rvbPrice:inputs.price,rvbDown:inputs.down,rvbRate:inputs.rate,rvbYrs:inputs.yrs,rvbRent:inputs.rent,rvbRentRise:inputs.rentRise,rvbAppreciation:inputs.app,rvbInvest:inputs.inv});
+    if(sub==='afford')Object.assign(S,{affIncome:inputs.income,affSavings:inputs.savings,affRate:inputs.rate,affYrs:inputs.yrs,affDTI:inputs.dti});
+    S.propTab=sub;
+  }
+  if(cat==='savings'){
+    if(sub==='fd')Object.assign(S,{fdAmt:inputs.amt,fdRate:inputs.rate,fdYrs:inputs.yrs,fdType:inputs.type,fdComp:inputs.comp});
+    if(sub==='compound')Object.assign(S,{ciPrincipal:inputs.principal,ciRate:inputs.rate,ciYrs:inputs.yrs,ciComp:inputs.comp});
+    if(sub==='inflation')Object.assign(S,{infAmount:inputs.amount,infInflation:inputs.inflation,infYrs:inputs.yrs,infReturn:inputs.ret});
+    if(sub==='tax')Object.assign(S,{taxIncome:inputs.income,ageGroup:inputs.ageGroup});
+    S.savingsTab=sub;
+  }
+  if(cat==='goals'){
+    if(sub==='retirement')Object.assign(S,{retAge:inputs.age,retRetAge:inputs.retAge,retExpense:inputs.expense,retInflation:inputs.inflation,retReturn:inputs.ret,retPostReturn:inputs.post});
+    if(sub==='fire')Object.assign(S,{fireAge:inputs.age,fireIncome:inputs.income,fireExpense:inputs.expense,fireSavings:inputs.savings,fireReturn:inputs.ret,fireWR:inputs.wr});
+    S.goalsTab=sub;
+  }
+
+  // ── Navigate to category ──
+  const catBtn=document.querySelector(`.cnb[data-cat="${cat}"]`);
+  setCat(cat,catBtn);
+
+  // ── Activate correct sub-tab inside category ──
+  const subNavMap={
+    invest:()=>{ const el=document.querySelector(`#screen-invest .snb`); setInvestTab(sub,_getSubBtn('screen-invest',sub));},
+    property:()=>setPropTab(sub,_getSubBtn('screen-property',sub)),
+    savings:()=>setSavingsTab(sub,_getSubBtn('screen-savings',sub)),
+    goals:()=>setGoalsTab(sub,_getSubBtn('screen-goals',sub)),
+  };
+  if(subNavMap[cat])subNavMap[cat]();
+
+  document.getElementById('content').scrollTop=0;
+  toast(`📂 "${sc.name}" loaded`);
+}
+
+// Helper: find the sub-nav button that matches the sub-tab name
+function _getSubBtn(screenId,sub){
+  const screen=document.getElementById(screenId);if(!screen)return null;
+  const btns=screen.querySelectorAll('.snb');
+  const labelMap={
+    sip:'SIP',stepsip:'Step-Up SIP',lumpsum:'Lumpsum',goalsip:'Goal SIP',swp:'SWP',
+    rentvbuy:'Rent vs Buy',afford:'Affordability',
+    fd:'FD / RD',compound:'Compound',inflation:'Inflation',tax:'Income Tax',
+    retirement:'Retirement',fire:'FIRE',networth:'Net Worth',
+  };
+  const target=(labelMap[sub]||sub).toLowerCase();
+  for(const b of btns){if(b.textContent.trim().toLowerCase().includes(target.split(' ')[0]))return b;}
+  return btns[0]||null;
+}
+
+function delUniversalScenario(idx){
+  haptic('medium');SFX.warn();
+  S.uScenarios.splice(idx,1);
+  renderSavedScreen();
+  updateSavedBadge();
+}
+
+const SUB_LABELS={
+  sip:'SIP',stepsip:'Step-Up SIP',lumpsum:'Lumpsum',goalsip:'Goal SIP',swp:'SWP',
+  rentvbuy:'Rent vs Buy',afford:'Affordability',
+  fd:'FD/RD',compound:'Compound',inflation:'Inflation',tax:'Income Tax',
+  retirement:'Retirement',fire:'FIRE',
+  emi:'EMI',prepay:'Prepayment',compare:'Compare',schedule:'Schedule',eligibility:'Eligibility',debtpay:'Debt Payoff',
+};
+
+function renderSavedScreen(){
+  const el=document.getElementById('saved-screen-content');if(!el)return;
+  const all=[
+    ...(S.uScenarios||[]).map((s,i)=>({...s,_idx:i,_type:'universal'})),
+    ...(S.scenarios||[]).map((s,i)=>({...s,cat:'loans',sub:s.intType||'emi',_idx:i,_type:'loan',
+      result:money(s.emi),label:`${short(s.amount)} · ${s.rate.toFixed(2)}% · ${s.tenYr}y${s.tenMo}m`,
+      name:s.name,sym:s.sym||'₹'})),
+  ];
+  if(!all.length){
+    el.innerHTML=`<div class="card empty-state">
+      <div class="empty-icon">💾</div>
+      <div class="empty-title">No Saved Scenarios</div>
+      <div class="empty-sub" style="font-family:'DM Mono',monospace">Go to any calculator, fill in your numbers, and tap "Save Scenario" to store it here.</div>
+    </div>`;return;
+  }
+  // Group by category
+  const groups={};
+  all.forEach(s=>{if(!groups[s.cat])groups[s.cat]=[];groups[s.cat].push(s);});
+  const catOrder=['loans','invest','property','savings','goals'];
+  el.innerHTML=catOrder.filter(c=>groups[c]).map(cat=>{
+    const meta=CAT_META[cat]||{icon:'📁',color:'var(--txt)',label:cat};
+    return`<div style="margin-bottom:6px">
+      <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--txt3);letter-spacing:1.5px;margin-bottom:8px;padding:0 2px">${meta.icon} ${meta.label.toUpperCase()}</div>
+      ${groups[cat].map(s=>{
+        const subLabel=SUB_LABELS[s.sub]||s.sub||'';
+        const loadFn=s._type==='loan'?`loadScenario(${s._idx})`:`loadUniversalScenario(${s._idx})`;
+        const delFn=s._type==='loan'?`delScenario(${s._idx});renderSavedScreen()`:`delUniversalScenario(${s._idx})`;
+        return`<div class="scen-card" onclick="${loadFn}">
+          <div class="row-between" style="margin-bottom:6px">
+            <div style="font-family:'Playfair Display',serif;font-size:15px;color:var(--txt);flex:1;margin-right:8px;line-height:1.2">${s.name}</div>
+            <button class="scen-del" onclick="event.stopPropagation();${delFn}">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <span style="font-size:10px;padding:2px 8px;border-radius:99px;background:${meta.color}22;color:${meta.color};border:1px solid ${meta.color}44;font-family:'DM Mono',monospace">${subLabel}</span>
+            ${s.result?`<div class="scen-emi" style="margin:0;font-size:22px">${s.result}</div>`:''}
+          </div>
+          <div style="font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:4px">${s.label||''}</div>
+          <div style="font-size:10px;color:${meta.color};margin-top:6px;font-family:'DM Mono',monospace">↗ tap to load · ${s.cur||'INR'}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  // ── SPLASH SCREEN ──
+  const splashFacts=[
+    'Initialising calculators...',
+    'Loading 20 financial tools...',
+    'Preparing your suite...',
+    'Almost ready...',
+  ];
+  let factIdx=0;
+  const factEl=document.getElementById('splash-fact-txt');
+  const factTimer=setInterval(()=>{
+    factIdx=(factIdx+1)%splashFacts.length;
+    if(factEl)factEl.textContent=splashFacts[factIdx];
+  },600);
+  setTimeout(()=>{
+    clearInterval(factTimer);
+    const splash=document.getElementById('splash');
+    if(splash){
+      splash.classList.add('hide');
+      setTimeout(()=>{splash.style.display='none';},520);
+    }
+  },2200);
+  buildEMISliders();
+  buildPrepaySliders();
+  renderRateEvts();
+  renderSavedInline();
+  document.getElementById('saved-card').style.display='none';
+  refreshEMI();
+  refreshPrepay();
+  updateSavedBadge();
+  document.addEventListener('touchstart',()=>{
+    if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch(e){}
+  },{once:true});
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+});
+</script>
+</body>
+</html>
